@@ -1,0 +1,20 @@
+# Environment variables
+.env
+.env.*
+
+# Node.js / React / Express
+node_modules/
+dist/
+build/
+
+# Python / FastAPI / Jupyter
+venv/
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
