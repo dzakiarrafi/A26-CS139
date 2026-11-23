@@ -1,0 +1,19 @@
+product_id,nama_produk_standar,alias_utama_buku,kategori,satuan,harga_jual_standar,stok_tersedia,stok_minimum,lokasi_rak,sumber_data
+PRD-001,Yamaha DTX452K Electronic Drum,DTX 452,Drum,Unit,7600000,2,1,Rak-A1,Primer_UMKM
+PRD-002,Speaker Aktif Baretone 15 Inch,Baretone,Speaker,Unit,2450000,4,2,Rak-A2,Primer_UMKM
+PRD-003,Subwoofer / Speaker Alto SB Series,ALTO SB,Speaker,Unit,14700000,1,1,Rak-A3,Primer_UMKM
+PRD-004,Kabel Audio Sommer (Per Roll/Paket),kabel somer,Kabel & Konektor,Roll,1960000,3,2,Rak-B1,Primer_UMKM
+PRD-005,Mic Wireless Dual Handheld,Mic wireless,Aksesoris & Part,Set,1350000,5,2,Etalase-1,Primer_UMKM
+PRD-006,Mic Kabel Dinamis Vokal,mic,Aksesoris & Part,Unit,200000,8,3,Etalase-1,Primer_UMKM
+PRD-007,Head Drum Remo 14 Inch,Head Remo,Drum,Pcs,500000,4,2,Rak-C1,Primer_UMKM
+PRD-008,Head Drum 13 Inch Standar,"Head 13""",Drum,Pcs,52500,6,3,Rak-C1,Primer_UMKM
+PRD-009,Snappy Snare Wire Drum,snappy,Drum,Pcs,45000,3,5,Rak-C2,Primer_UMKM
+PRD-010,Stik Drum Kayu Hickory,stik,Drum,Pasang,60000,12,5,Rak-C2,Primer_UMKM
+PRD-011,Senar Gitar Akustik 1 Set,S/G,Aksesoris & Part,Set,135000,10,4,Etalase-2,Primer_UMKM
+PRD-012,Senar Gitar Eceran Satuan,S/G,Aksesoris & Part,Pcs,5000,25,10,Etalase-2,Primer_UMKM
+PRD-013,Paket Tas Gitar + Capo,Tas Gitar + Capo,Aksesoris & Part,Set,330000,4,2,Rak-D1,Primer_UMKM
+PRD-014,Strap / Sabuk Gitar,strap gitar,Aksesoris & Part,Pcs,50000,9,3,Rak-D1,Primer_UMKM
+PRD-015,Tripod Stand Speaker,Tripod,Aksesoris & Part,Unit,400000,5,2,Rak-A4,Primer_UMKM
+PRD-016,Spull Speaker / Tweeter,Spull,Aksesoris & Part,Pcs,80000,2,5,Etalase-3,Sintetis_Tim
+PRD-017,Gitar Akustik Yamaha F310,Gitar,Gitar,Unit,1550000,3,2,Rak-G1,Sintetis_Tim
+PRD-018,Keyboard Arranger Orgen Tunggal,Keyboard,Keyboard,Unit,9500000,1,1,Rak-K1,Sintetis_Tim
