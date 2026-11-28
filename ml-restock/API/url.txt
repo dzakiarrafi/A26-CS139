@@ -1,0 +1,5 @@
+- https://api-ml.dzakilabs.my.id/
+
+- https://api-ml.dzakilabs.my.id/docs
+
+- https://api-ml.dzakilabs.my.id/health
