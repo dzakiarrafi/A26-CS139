@@ -25,7 +25,7 @@ export const PRODUCT_CATEGORY_QUERY_VALUES = [
 export const PRODUCT_UNITS = ['Unit', 'Roll', 'Set', 'Pcs', 'Pasang'];
 export const STOCK_STATUSES = ['Tersedia', 'Menipis', 'Habis'];
 export const PAYMENT_METHODS = ['Tunai', 'Transfer Mandiri', 'Tidak Tercatat'];
-export const PAYMENT_STATUSES = ['Lunas', 'DP'];
+export const PAYMENT_STATUSES = ['Lunas', 'DP', 'Belum Bayar'];
 export const RESTOCK_PRIORITIES = ['Tinggi', 'Sedang', 'Rendah'];
 
 const PRODUCT_ID_PATTERN = /^PRD-\d{3,}$/;
@@ -74,11 +74,13 @@ export const createProductSchema = Joi.object({
   stok_tersedia: Joi.number().integer().min(0).required(),
   stok_minimum: Joi.number().integer().min(0).default(1),
   lokasi_rak: Joi.string().trim().max(50).allow('', null).optional(),
+  deskripsi: Joi.string().trim().max(1000).allow('', null).optional(),
   sumber_data: Joi.string()
     .valid('Primer_UMKM', 'Sintetis_Tim', 'Input_Admin')
     .default('Input_Admin'),
   image_url: Joi.string().uri().allow('', null).optional(),
   is_featured: Joi.boolean().default(false),
+  is_archived: Joi.boolean().default(false),
 });
 
 export const updateProductSchema = Joi.object({
@@ -90,8 +92,10 @@ export const updateProductSchema = Joi.object({
   stok_tersedia: Joi.number().integer().min(0).required(),
   stok_minimum: Joi.number().integer().min(0).required(),
   lokasi_rak: Joi.string().trim().max(50).allow('', null).optional(),
+  deskripsi: Joi.string().trim().max(1000).allow('', null).optional(),
   image_url: Joi.string().uri().allow('', null).optional(),
   is_featured: Joi.boolean().optional(),
+  is_archived: Joi.boolean().optional(),
 });
 
 export const patchProductSchema = Joi.object({
@@ -103,8 +107,10 @@ export const patchProductSchema = Joi.object({
   stok_tersedia: Joi.number().integer().min(0),
   stok_minimum: Joi.number().integer().min(0),
   lokasi_rak: Joi.string().trim().max(50).allow('', null),
+  deskripsi: Joi.string().trim().max(1000).allow('', null),
   image_url: Joi.string().uri().allow('', null),
   is_featured: Joi.boolean(),
+  is_archived: Joi.boolean(),
 }).min(1);
 
 /**
@@ -144,6 +150,34 @@ export const createTransactionSchema = Joi.object({
   uang_keluar: Joi.number().min(0).default(0),
   metode_bayar: Joi.string().valid('Tunai', 'Transfer Mandiri').required(),
   status_pembayaran: Joi.string().valid(...PAYMENT_STATUSES).default('Lunas'),
+  customer_name: Joi.string().trim().max(100).allow('', null).optional(),
+  customer_whatsapp: Joi.string().trim().max(20).allow('', null).optional(),
+  due_date: Joi.string().pattern(ISO_DATE_PATTERN).allow(null).optional().messages({
+    'string.pattern.base': '"due_date" harus berformat YYYY-MM-DD',
+  }),
+  notes: Joi.string().trim().max(500).allow('', null).optional(),
+});
+
+export const createPaymentSchema = Joi.object({
+  jumlah_bayar: Joi.number().min(1).required(),
+  metode_bayar: Joi.string().valid('Tunai', 'Transfer Mandiri').required(),
+  tanggal_bayar: Joi.string().pattern(ISO_DATE_PATTERN).optional().messages({
+    'string.pattern.base': '"tanggal_bayar" harus berformat YYYY-MM-DD',
+  }),
+  notes: Joi.string().trim().max(500).allow('', null).optional(),
+});
+
+export const stockMovementQuerySchema = Joi.object({
+  jenis: Joi.string().valid('masuk', 'keluar', 'penyesuaian').optional(),
+  start_date: Joi.string().pattern(ISO_DATE_PATTERN).optional(),
+  end_date: Joi.string().pattern(ISO_DATE_PATTERN).optional(),
+  page: Joi.number().integer().min(1).default(1),
+  limit: Joi.number().integer().min(1).max(100).default(20),
+}).custom((value, helpers) => {
+  if (value.start_date && value.end_date && value.end_date < value.start_date) {
+    return helpers.message('"end_date" tidak boleh lebih awal dari "start_date"');
+  }
+  return value;
 });
 
 /**
