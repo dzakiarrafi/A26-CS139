@@ -17,6 +17,8 @@
 7. [Endpoint 4: `/api/v1/analytics`](#7-endpoint-4-apiv1analytics)
 8. [Ringkasan Skema Validasi Joi](#8-ringkasan-skema-validasi-joi)
 
+> **Changelog v2 (30 Nov 2026):** Penambahan berdasarkan review ketua kelompok — `deskripsi` & `is_archived` di `/products`; `Belum Bayar` di `PAYMENT_STATUSES`; field `customer_name`, `customer_whatsapp`, `due_date`, `notes` di `/transactions`; endpoint `POST /transactions/:id/payments` (cicilan/pelunasan); endpoint `GET /products/:id/stock-movements` (modal riwayat stok).
+
 ---
 
 ## 1. Konvensi Umum & Base URL
@@ -164,6 +166,9 @@ Pada mockup Figma, chip filter katalog menampilkan `Semua Produk`, `Gitar`, `Key
   - `"Habis"` jika `stok_tersedia === 0`
   - `"Menipis"` jika `stok_tersedia > 0 && stok_tersedia <= stok_minimum`
   - `"Tersedia"` jika `stok_tersedia > stok_minimum`
+- **Field Opsional Tambahan (sesuai review Figma):**
+  - `deskripsi` (string | null): Deskripsi panjang produk untuk halaman detail di Figma.
+  - `is_archived` (boolean, default `false`): Produk yang diarsipkan tidak muncul di katalog publik tetapi riwayat transaksinya tetap terjaga. Filter `?is_archived=false` otomatis diterapkan pada `GET /api/v1/products` untuk akses publik.
 
 ### 4.3 `GET /api/v1/products` (Publik)
 
@@ -196,9 +201,11 @@ Mengambil daftar produk dengan filter, pencarian, pengurutan, dan paginasi.
       "stok_minimum": 2,
       "status_stok": "Tersedia",
       "lokasi_rak": "Rak-A2",
+      "deskripsi": null,
       "sumber_data": "Primer_UMKM",
       "image_url": null,
       "is_featured": true,
+      "is_archived": false,
       "updated_at": "2026-11-27T10:00:00.000Z"
     }
   ],
@@ -231,9 +238,11 @@ Mengambil detail 1 produk (termasuk `product_id` berpola `PRD-XXX`) untuk halama
     "stok_minimum": 2,
     "status_stok": "Tersedia",
     "lokasi_rak": "Rak-G1",
+    "deskripsi": "Gitar akustik entry-level berkualitas tinggi dari Yamaha, cocok untuk pemula maupun penggemar musik.",
     "sumber_data": "Sintetis_Tim",
     "image_url": null,
     "is_featured": true,
+    "is_archived": false,
     "whatsapp_url": "https://wa.me/6285159785585?text=Halo%20Silungkang%20Musik%2C%20saya%20ingin%20tanya%20produk%20Gitar%20Akustik%20Yamaha%20F310%20(PRD-017)",
     "created_at": "2026-11-20T08:00:00.000Z",
     "updated_at": "2026-11-27T10:00:00.000Z"
@@ -258,7 +267,9 @@ Menambahkan produk baru ke database PostgreSQL. Jika `product_id` tidak dikirim 
   "stok_minimum": 2,
   "lokasi_rak": "Rak-G1",
   "image_url": "https://example.com/images/f310.png",
-  "is_featured": false
+  "is_featured": false,
+  "deskripsi": "Gitar akustik natural dengan finishing elegan.",
+  "is_archived": false
 }
 ```
 - **Response (`201 Created`):** Mengembalikan objek produk baru dengan `status_stok`.
@@ -267,8 +278,56 @@ Menambahkan produk baru ke database PostgreSQL. Jika `product_id` tidak dikirim 
 ### 4.6 `PUT /api/v1/products/:product_id` & `PATCH /api/v1/products/:product_id` (Admin)
 
 - `PUT`: Pembaruan data lengkap produk (wajib menyertakan seluruh field utama produk kecuali `product_id`).
-- `PATCH`: Pembaruan parsial (misal hanya mengubah `stok_tersedia`, `harga_jual_standar`, `stok_minimum`, `lokasi_rak`, atau `is_featured` — minimal 1 field dikirim).
+- `PATCH`: Pembaruan parsial (misal hanya mengubah `stok_tersedia`, `harga_jual_standar`, `stok_minimum`, `lokasi_rak`, `is_featured`, `is_archived`, atau `deskripsi` — minimal 1 field dikirim).
 - **Response (`200 OK`):** Mengembalikan objek produk yang telah diperbarui.
+
+### 4.8 `GET /api/v1/products/:product_id/stock-movements` (Admin)
+
+Mengambil riwayat pergerakan stok suatu produk (stok masuk dari restock, penyesuaian manual, atau pemotongan dari transaksi) untuk ditampilkan pada modal riwayat stok di Figma.
+
+- **Query Parameters (opsional):**
+  - `start_date`, `end_date` (`YYYY-MM-DD`)
+  - `jenis` (`masuk` | `keluar` | `penyesuaian`, opsional)
+  - `page` (integer, default `1`), `limit` (integer, default `20`, max `100`)
+
+- **Response (`200 OK`):**
+```json
+{
+  "status": "success",
+  "message": "Riwayat stok berhasil diambil",
+  "data": {
+    "product_id": "PRD-002",
+    "nama_produk_standar": "Speaker Aktif Baretone 15 Inch",
+    "stok_tersedia": 4,
+    "movements": [
+      {
+        "id": 12,
+        "tanggal": "2026-11-28",
+        "jenis": "keluar",
+        "jumlah": 1,
+        "stok_sesudah": 4,
+        "keterangan": "Terjual — TRX-20261128-0045",
+        "created_at": "2026-11-28T14:30:00.000Z"
+      },
+      {
+        "id": 11,
+        "tanggal": "2026-11-25",
+        "jenis": "masuk",
+        "jumlah": 3,
+        "stok_sesudah": 5,
+        "keterangan": "Restock dari supplier",
+        "created_at": "2026-11-25T09:00:00.000Z"
+      }
+    ]
+  },
+  "meta": {
+    "page": 1,
+    "limit": 20,
+    "total": 2,
+    "total_pages": 1
+  }
+}
+```
 
 ### 4.7 `DELETE /api/v1/products/:product_id` (Admin)
 
@@ -298,7 +357,7 @@ Mengambil daftar riwayat pembukuan transaksi penjualan dengan filter & paginasi.
 - **Query Parameters (divalidasi Joi):**
   - `product_id` (`PRD-XXX`, opsional)
   - `metode_bayar` (`Tunai` | `Transfer Mandiri` | `Tidak Tercatat`, opsional)
-  - `status_pembayaran` (`Lunas` | `DP`, opsional)
+  - `status_pembayaran` (`Lunas` | `DP` | `Belum Bayar`, opsional)
   - `start_date`, `end_date` (`YYYY-MM-DD`, opsional; `end_date >= start_date`)
   - `page` (integer, default `1`, min `1`), `limit` (integer, default `20`, min `1`, max `100`)
 
@@ -315,10 +374,14 @@ Mengambil daftar riwayat pembukuan transaksi penjualan dengan filter & paginasi.
       "nama_produk_standar": "Gitar Akustik Yamaha F310",
       "qty_terjual": 2,
       "harga_satuan": 1550000,
-      "uang_masuk": 3100000,
+      "uang_masuk": 1000000,
       "uang_keluar": 0,
-      "metode_bayar": "Tunai",
-      "status_pembayaran": "Lunas",
+      "metode_bayar": "Transfer Mandiri",
+      "status_pembayaran": "DP",
+      "customer_name": "Rian S.",
+      "customer_whatsapp": "08123456789",
+      "due_date": "2026-12-10",
+      "notes": "DP 1 juta, sisa Rp 2.100.000",
       "sumber_data": "Input_Aplikasi"
     }
   ],
@@ -349,20 +412,28 @@ Mencatat transaksi penjualan baru (`1 trx = 1 item`) dan **otomatis memotong `st
   "product_id": "PRD-017",
   "qty_terjual": 2,
   "harga_satuan": 1550000,
-  "uang_masuk": 3100000,
+  "uang_masuk": 1000000,
   "uang_keluar": 0,
-  "metode_bayar": "Tunai",
-  "status_pembayaran": "Lunas"
+  "metode_bayar": "Transfer Mandiri",
+  "status_pembayaran": "DP",
+  "customer_name": "Rian S.",
+  "customer_whatsapp": "08123456789",
+  "due_date": "2026-12-10",
+  "notes": "DP 1 juta, sisa Rp 2.100.000"
 }
 ```
   - `tanggal` (`YYYY-MM-DD`, opsional): Jika tidak diisi, default tanggal hari ini.
   - `product_id` (wajib, `PRD-XXX`).
   - `qty_terjual` (wajib, integer `>= 1`).
   - `harga_satuan` (opsional, `>= 0`): Jika tidak diisi, diambil otomatis dari `products.harga_jual_standar`.
-  - `uang_masuk` (opsional, `>= 0`): Jika `status_pembayaran === "Lunas"` dan tidak diisi, dihitung otomatis `qty_terjual * harga_satuan`. Untuk `DP`, nominal uang muka dikirim eksplisit.
+  - `uang_masuk` (opsional, `>= 0`): Jika `status_pembayaran === "Lunas"` dan tidak diisi, dihitung otomatis `qty_terjual * harga_satuan`. Untuk `DP` / `Belum Bayar`, nominal uang muka dikirim eksplisit (boleh `0` untuk `Belum Bayar`).
   - `uang_keluar` (opsional, default `0`).
   - `metode_bayar` (wajib): `Tunai` | `Transfer Mandiri`.
-  - `status_pembayaran` (opsional, default `Lunas`): `Lunas` | `DP`.
+  - `status_pembayaran` (opsional, default `Lunas`): `Lunas` | `DP` | `Belum Bayar`.
+  - `customer_name` (string | null, opsional): Nama pembeli — diisi untuk transaksi `DP` atau `Belum Bayar`, `null` untuk data lama CSV.
+  - `customer_whatsapp` (string | null, opsional): Nomor WA pembeli untuk follow-up pelunasan.
+  - `due_date` (`YYYY-MM-DD` | null, opsional): Tanggal jatuh tempo pelunasan, wajib diisi jika `status_pembayaran === "DP"` atau `"Belum Bayar"`.
+  - `notes` (string | null, opsional, max 500 karakter): Catatan bebas staf (sisa tagihan, kondisi barang, dll.).
 
 - **Response (`201 Created`):**
 ```json
@@ -401,6 +472,47 @@ Mencatat transaksi penjualan baru (`1 trx = 1 item`) dan **otomatis memotong `st
 
 - **Error Validasi Input (`400 Bad Request`):**
   Jika `qty_terjual` kosong / `<= 0`, `product_id` tidak sesuai pola `PRD-XXX`, atau `metode_bayar` tidak valid.
+
+### 5.4 `POST /api/v1/transactions/:transaction_id/payments` (Admin)
+
+Mencatat cicilan atau pelunasan dari transaksi yang sebelumnya berstatus `DP` atau `Belum Bayar`, dan memperbarui `status_pembayaran` jika total pembayaran sudah lunas.
+
+- **Request Body (divalidasi Joi):**
+```json
+{
+  "jumlah_bayar": 2100000,
+  "metode_bayar": "Transfer Mandiri",
+  "tanggal_bayar": "2026-12-05",
+  "notes": "Pelunasan sisa tagihan"
+}
+```
+  - `jumlah_bayar` (wajib, `>= 1`): Nominal cicilan/pelunasan yang dibayarkan.
+  - `metode_bayar` (wajib): `Tunai` | `Transfer Mandiri`.
+  - `tanggal_bayar` (`YYYY-MM-DD`, opsional): Default hari ini.
+  - `notes` (string | null, opsional, max 500 karakter).
+
+- **Response (`200 OK`):**
+```json
+{
+  "status": "success",
+  "message": "Cicilan berhasil dicatat. Transaksi sudah lunas.",
+  "data": {
+    "transaction_id": "TRX-20261127-0001",
+    "total_harga": 3100000,
+    "total_dibayar": 3100000,
+    "sisa_tagihan": 0,
+    "status_pembayaran": "Lunas"
+  }
+}
+```
+
+- **Error Transaksi Sudah Lunas (`409 Conflict`):**
+```json
+{
+  "status": "fail",
+  "message": "Transaksi TRX-20261127-0001 sudah berstatus Lunas dan tidak dapat menerima pembayaran baru."
+}
+```
 
 ---
 
@@ -706,7 +818,7 @@ Mengunggah file CSV pembaruan data transaksi penjualan (menggunakan `multipart/f
 Implementasi skema Joi lengkap siap pakai tersedia pada [`docs-qa/joi-schemas.js`](./joi-schemas.js) dan mencakup validator untuk:
 1. `loginSchema` (opsional autentikasi admin)
 2. `productQuerySchema`, `productParamSchema`, `createProductSchema`, `updateProductSchema`, `patchProductSchema`
-3. `transactionParamSchema`, `transactionQuerySchema`, `createTransactionSchema`
+3. `transactionParamSchema`, `transactionQuerySchema`, `createTransactionSchema`, `createPaymentSchema`, `stockMovementQuerySchema`
 4. `chatRequestSchema`, `chatHistoryParamSchema`, `chatHistoryQuerySchema`
 5. `analyticsSummaryQuerySchema`, `restockPriorityQuerySchema`, `csvTransactionRowSchema`
 
