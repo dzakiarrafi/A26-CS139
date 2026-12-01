@@ -17,7 +17,8 @@
 7. [Endpoint 4: `/api/v1/analytics`](#7-endpoint-4-apiv1analytics)
 8. [Ringkasan Skema Validasi Joi](#8-ringkasan-skema-validasi-joi)
 
-> **Changelog v2 (30 Nov 2026):** Penambahan berdasarkan review ketua kelompok — `deskripsi` & `is_archived` di `/products`; `Belum Bayar` di `PAYMENT_STATUSES`; field `customer_name`, `customer_whatsapp`, `due_date`, `notes` di `/transactions`; endpoint `POST /transactions/:id/payments` (cicilan/pelunasan); endpoint `GET /products/:id/stock-movements` (modal riwayat stok).
+> **Changelog v2 (30 Nov 2026):** Penambahan berdasarkan review ketua kelompok — `deskripsi` & `is_archived` di `/products`; `Belum Bayar` di `PAYMENT_STATUSES`; field `customer_name`, `customer_whatsapp`, `due_date`, `notes` di `/transactions`; endpoint `POST /transactions/:id/payments` (cicilan/pelunasan); endpoint `GET /products/:id/stock-movements` (modal riwayat stok).  
+> **Changelog v3 (1 Des 2026):** Penyelarasan Bagian 7 (`/api/v1/analytics/restock-priorities`) dengan layanan ML Restock FastAPI (`ml-restock/API/main.py` di `https://api-ml.dzakilabs.my.id/`): penambahan kontrak internal `Express → ML FastAPI` (12 fitur `POST /predict` & `POST /predict-batch`), penyeragaman field response `stok_tersedia`, skala `probabilitas` menjadi persen `0–100`, serta penanganan *fallback*/error jika ML API tidak tersedia.
 
 ---
 
@@ -690,7 +691,7 @@ Mengambil riwayat percakapan untuk suatu `session_id` yang tersimpan di PostgreS
 
 ## 7. Endpoint 4: `/api/v1/analytics`
 
-Menyajikan ringkasan analitik penjualan, rekomendasi prioritas *restock* dari model Data Science (`ml-restock/notebook.ipynb` → `model_restock.joblib`), serta pembaruan data CSV.
+Menyajikan ringkasan analitik penjualan, rekomendasi prioritas *restock* dari layanan ML FastAPI ([`ml-restock/API/main.py`](../ml-restock/API/main.py) + [`ml-restock/API/model_restock.joblib`](../ml-restock/API/model_restock.joblib); produksi: `https://api-ml.dzakilabs.my.id/`, dokumentasi interaktif: `https://api-ml.dzakilabs.my.id/docs`), serta pembaruan data CSV.
 
 ### 7.1 `GET /api/v1/analytics/summary` (Admin)
 
@@ -744,7 +745,7 @@ Menghasilkan metrik KPI ringkasan, tren bulanan, performa kategori, dan breakdow
 
 ### 7.2 `GET /api/v1/analytics/restock-priorities` (Admin)
 
-Mengambil daftar rekomendasi prioritas *restock* dari layanan/modul Data Science (`Tinggi`, `Sedang`, `Rendah`) beserta indikator prediktif (`days_of_supply`, `sales_velocity`, `rasio_stok_minimum`).
+Mengambil daftar rekomendasi prioritas *restock* dari layanan ML FastAPI (`Tinggi`, `Sedang`, `Rendah`) beserta indikator prediktif (`days_of_supply`, `sales_velocity`, `rasio_stok_minimum`). Backend Express berperan sebagai *orchestrator* yang mengambil data produk & transaksi dari PostgreSQL, menghitung 12 fitur input, memanggil ML API, lalu mengembalikan hasilnya ke Frontend.
 
 - **Query Parameters (divalidasi Joi):**
   - `prioritas` (string, opsional): `Tinggi` | `Sedang` | `Rendah`.
@@ -762,7 +763,7 @@ Mengambil daftar rekomendasi prioritas *restock* dari layanan/modul Data Science
       "product_id": "PRD-016",
       "nama_produk_standar": "Spull Speaker / Tweeter",
       "kategori": "Aksesoris & Part",
-      "stok_saat_ini": 2,
+      "stok_tersedia": 2,
       "stok_minimum": 5,
       "qty_terjual_30d": 22,
       "sales_velocity": 0.73,
@@ -770,14 +771,110 @@ Mengambil daftar rekomendasi prioritas *restock* dari layanan/modul Data Science
       "rasio_stok_minimum": 0.4,
       "prioritas_restock": "Tinggi",
       "probabilitas": {
-        "Tinggi": 0.84,
-        "Sedang": 0.13,
-        "Rendah": 0.03
+        "Tinggi": 84.0,
+        "Sedang": 13.0,
+        "Rendah": 3.0
       }
     }
   ]
 }
 ```
+*(Catatan: nilai `probabilitas` menggunakan skala persentase **`0–100`** sesuai output `ml-restock/API/main.py`.)*
+
+#### Alur Internal Express → ML Restock FastAPI (`ml-restock/API/main.py`)
+
+- **Base URL & Endpoint ML:** `https://api-ml.dzakilabs.my.id/`
+  - `GET /health` → mengecek kesiapan layanan ML (`{"status": "healthy"}`).
+  - `POST /predict-batch` *(direkomendasikan)* → memprediksi banyak SKU sekaligus dalam **1 request** menggunakan array `items` (minimal 1 objek `RestockInput` + `product_id` opsional).
+  - `POST /predict` → memprediksi **1 SKU per request** (tetap tersedia jika butuh prediksi per produk secara terpisah).
+- **Mapping & Rumus 12 Fitur Wajib (`RestockInput`)** yang dihitung Express dari tabel `products` & `transactions` (mengacu ke [`ml-restock/Prediksi/train_model.py`](../ml-restock/Prediksi/train_model.py)):
+  - Dari `products`: `harga_jual_standar`, `stok_saat_ini` (diambil dari kolom `products.stok_tersedia`), `stok_minimum`, `kategori` (harus salah satu dari 6 kategori baku: `Gitar`, `Keyboard`, `Drum`, `Speaker`, `Kabel & Konektor`, `Aksesoris & Part`).
+  - Dari `transactions` (agregasi penjualan produk terkait): `qty_terjual_7d`, `qty_terjual_14d`, `qty_terjual_30d`, `std_qty_30d`, `frekuensi_transaksi_30d`.
+  - Fitur turunan:
+    - `sales_velocity = qty_terjual_30d / 30`
+    - `days_of_supply = stok_saat_ini / (sales_velocity + 0.01)`
+    - `rasio_stok_minimum = stok_saat_ini / (stok_minimum + 0.01)`
+  - Seluruh 11 fitur numerik wajib bernilai `>= 0`.
+- **Contoh Request Body `POST /predict-batch` (Direkomendasikan):**
+```json
+{
+  "items": [
+    {
+      "product_id": "PRD-016",
+      "harga_jual_standar": 80000,
+      "stok_saat_ini": 2,
+      "stok_minimum": 5,
+      "qty_terjual_7d": 5,
+      "qty_terjual_14d": 11,
+      "qty_terjual_30d": 22,
+      "std_qty_30d": 1.5,
+      "sales_velocity": 0.73,
+      "days_of_supply": 2.7,
+      "rasio_stok_minimum": 0.4,
+      "frekuensi_transaksi_30d": 14,
+      "kategori": "Aksesoris & Part"
+    }
+  ]
+}
+```
+- **Contoh Response Asli FastAPI `POST /predict-batch` (`200 OK`):**
+```json
+{
+  "success": true,
+  "total": 1,
+  "results": [
+    {
+      "product_id": "PRD-016",
+      "product_category": "Aksesoris & Part",
+      "prediction": "Tinggi",
+      "probabilities": {
+        "Rendah": 0.01,
+        "Sedang": 0.05,
+        "Tinggi": 99.94
+      }
+    }
+  ]
+}
+```
+- **Contoh Request Body & Response `POST /predict` (Single SKU):**
+```json
+// Request Body (tanpa wrapper "items" dan tanpa "product_id")
+{
+  "harga_jual_standar": 80000,
+  "stok_saat_ini": 2,
+  "stok_minimum": 5,
+  "qty_terjual_7d": 5,
+  "qty_terjual_14d": 11,
+  "qty_terjual_30d": 22,
+  "std_qty_30d": 1.5,
+  "sales_velocity": 0.73,
+  "days_of_supply": 2.7,
+  "rasio_stok_minimum": 0.4,
+  "frekuensi_transaksi_30d": 14,
+  "kategori": "Aksesoris & Part"
+}
+```
+```json
+// Response (200 OK)
+{
+  "success": true,
+  "product_category": "Aksesoris & Part",
+  "prediction": "Tinggi",
+  "probabilities": {
+    "Rendah": 0.01,
+    "Sedang": 0.05,
+    "Tinggi": 99.94
+  }
+}
+```
+- **Transformasi di Express:**
+  - Saat memakai `POST /predict-batch`, tiap elemen pada `results` dapat dicocokkan langsung dengan produk di PostgreSQL menggunakan `product_id`.
+  - `prediction` dipetakan ke `prioritas_restock`.
+  - `probabilities` dipetakan ke `probabilitas` (tetap dalam skala persen `0–100`).
+  - Digabungkan dengan metadata produk dari PostgreSQL (`product_id`, `nama_produk_standar`, `stok_tersedia`, `stok_minimum`, dll.) lalu dibungkus dalam envelope standar `{ status, message, data }`.
+- **Error Handling & Fallback:**
+  - FastAPI mengembalikan `422 Unprocessable Entity` apabila validasi Pydantic gagal (mis. nilai negatif, field kurang, atau `items` kosong pada `POST /predict-batch`) dan `500` saat error internal.
+  - Apabila `POST /predict-batch` / `POST /predict` mengalami timeout atau gagal (`5xx` / error jaringan), Express menangani secara aman dengan mengembalikan HTTP `503` **atau** menerapkan *graceful fallback* berbasis aturan ambang (`stok_tersedia <= stok_minimum` atau `days_of_supply <= 7` → `Tinggi`) disertai penanda `is_fallback: true` agar dasbor admin tetap berjalan tanpa crash.
 
 ### 7.3 `POST /api/v1/analytics/import-csv` (Admin — Opsional / Sinkronisasi Data)
 

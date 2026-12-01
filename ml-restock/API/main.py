@@ -2,6 +2,7 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 from pathlib import Path
+from typing import List, Optional
 import pandas as pd
 import joblib
 
@@ -30,6 +31,14 @@ class RestockInput(BaseModel):
     rasio_stok_minimum: float = Field(ge=0)
     frekuensi_transaksi_30d: float = Field(ge=0)
     kategori: str
+
+
+class BatchRestockItem(RestockInput):
+    product_id: Optional[str] = None
+
+
+class BatchRestockRequest(BaseModel):
+    items: List[BatchRestockItem] = Field(min_length=1)
 
 
 @app.get("/")
@@ -68,6 +77,44 @@ def predict(data: RestockInput):
             "product_category": data.kategori,
             "prediction": str(prediction),
             "probabilities": probability_result
+        }
+
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=str(e)
+        )
+
+
+@app.post("/predict-batch")
+def predict_batch(payload: BatchRestockRequest):
+    try:
+        feature_rows = [
+            item.model_dump(exclude={"product_id"})
+            for item in payload.items
+        ]
+        input_df = pd.DataFrame(feature_rows)
+
+        predictions = model.predict(input_df)
+        probabilities_list = model.predict_proba(input_df)
+
+        results = []
+        for item, pred, probs in zip(payload.items, predictions, probabilities_list):
+            probability_result = {
+                str(label): round(float(prob) * 100, 2)
+                for label, prob in zip(model.classes_, probs)
+            }
+            results.append({
+                "product_id": item.product_id,
+                "product_category": item.kategori,
+                "prediction": str(pred),
+                "probabilities": probability_result,
+            })
+
+        return {
+            "success": True,
+            "total": len(results),
+            "results": results,
         }
 
     except Exception as e:
