@@ -1,0 +1,12 @@
+import express from 'express';
+import productsRouter from './products.js';
+
+const router = express.Router();
+
+router.get('/', (req, res) => {
+  res.json({ message: 'Server is running' });
+});
+
+router.use('/api/v1/products', productsRouter);
+
+export default router;
