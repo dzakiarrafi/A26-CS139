@@ -1,8 +1,11 @@
 
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Security
+from fastapi.security import APIKeyHeader
 from pydantic import BaseModel, Field
 from pathlib import Path
 from typing import List, Optional
+import os
+import secrets
 import pandas as pd
 import joblib
 
@@ -15,6 +18,20 @@ app = FastAPI(
 # Load model
 MODEL_PATH = Path(__file__).parent / "model_restock.joblib"
 model = joblib.load(MODEL_PATH)
+
+API_KEY_HEADER = APIKeyHeader(name="X-API-Key", auto_error=False)
+
+
+def verify_api_key(api_key: Optional[str] = Security(API_KEY_HEADER)):
+    expected_key = os.getenv("ML_API_KEY")
+    # Jika ML_API_KEY tidak diset (mis. mode dev lokal), lewati autentikasi
+    if not expected_key:
+        return
+    if not api_key or not secrets.compare_digest(api_key, expected_key):
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid or missing X-API-Key header"
+        )
 
 
 # Input sesuai 12 fitur training
@@ -38,7 +55,7 @@ class BatchRestockItem(RestockInput):
 
 
 class BatchRestockRequest(BaseModel):
-    items: List[BatchRestockItem] = Field(min_length=1)
+    items: List[BatchRestockItem] = Field(min_length=1, max_length=100)
 
 
 @app.get("/")
@@ -54,7 +71,7 @@ def health():
     return {"status": "healthy"}
 
 
-@app.post("/predict")
+@app.post("/predict", dependencies=[Depends(verify_api_key)])
 def predict(data: RestockInput):
 
     try:
@@ -86,7 +103,7 @@ def predict(data: RestockInput):
         )
 
 
-@app.post("/predict-batch")
+@app.post("/predict-batch", dependencies=[Depends(verify_api_key)])
 def predict_batch(payload: BatchRestockRequest):
     try:
         feature_rows = [

@@ -18,7 +18,7 @@
 8. [Ringkasan Skema Validasi Joi](#8-ringkasan-skema-validasi-joi)
 
 > **Changelog v2 (30 Nov 2026):** Penambahan berdasarkan review ketua kelompok — `deskripsi` & `is_archived` di `/products`; `Belum Bayar` di `PAYMENT_STATUSES`; field `customer_name`, `customer_whatsapp`, `due_date`, `notes` di `/transactions`; endpoint `POST /transactions/:id/payments` (cicilan/pelunasan); endpoint `GET /products/:id/stock-movements` (modal riwayat stok).  
-> **Changelog v3 (1 Des 2026):** Penyelarasan Bagian 7 (`/api/v1/analytics/restock-priorities`) dengan layanan ML Restock FastAPI (`ml-restock/API/main.py` di `https://api-ml.dzakilabs.my.id/`): penambahan kontrak internal `Express → ML FastAPI` (12 fitur `POST /predict` & `POST /predict-batch`), penyeragaman field response `stok_tersedia`, skala `probabilitas` menjadi persen `0–100`, serta penanganan *fallback*/error jika ML API tidak tersedia.
+> **Changelog v3 (1 Des 2026):** Penyelarasan Bagian 7 (`/api/v1/analytics/restock-priorities`) dengan layanan ML Restock FastAPI (`ml-restock/API/main.py` di `https://api-ml.dzakilabs.my.id/`): penambahan kontrak internal `Express → ML FastAPI` (12 fitur `POST /predict` & `POST /predict-batch` dengan batas `max_length=100`), proteksi header `X-API-Key` (`ML_API_KEY`), spesifikasi agregasi mingguan 4 minggu untuk `std_qty_30d` & fitur rolling, penyeragaman field response `stok_tersedia`, skala `probabilitas` menjadi persen `0–100`, serta penanganan *fallback*/error jika ML API tidak tersedia.
 
 ---
 
@@ -784,12 +784,21 @@ Mengambil daftar rekomendasi prioritas *restock* dari layanan ML FastAPI (`Tingg
 #### Alur Internal Express → ML Restock FastAPI (`ml-restock/API/main.py`)
 
 - **Base URL & Endpoint ML:** `https://api-ml.dzakilabs.my.id/`
-  - `GET /health` → mengecek kesiapan layanan ML (`{"status": "healthy"}`).
-  - `POST /predict-batch` *(direkomendasikan)* → memprediksi banyak SKU sekaligus dalam **1 request** menggunakan array `items` (minimal 1 objek `RestockInput` + `product_id` opsional).
+  - `GET /health` → mengecek kesiapan layanan ML (`{"status": "healthy"}`), bersifat publik.
+  - `POST /predict-batch` *(direkomendasikan)* → memprediksi banyak SKU sekaligus dalam **1 request** menggunakan array `items` (`min_length=1`, **`max_length=100`** — maksimal 100 SKU per request, tiap elemen berisi 12 fitur `RestockInput` + `product_id` opsional).
   - `POST /predict` → memprediksi **1 SKU per request** (tetap tersedia jika butuh prediksi per produk secara terpisah).
+- **Autentikasi Internal (`X-API-Key`):**
+  - Endpoint `POST /predict` dan `POST /predict-batch` mendukung header `X-API-Key: <ML_API_KEY>` yang nilainya dibaca dari environment variable `ML_API_KEY` pada server ML (tim Backend menyimpan `ML_API_URL` dan `ML_API_KEY` di `.env` Express — **jangan di-hardcode di repository**).
+  - Apabila `ML_API_KEY` diset di produksi dan header `X-API-Key` tidak dikirim atau tidak cocok, ML API mengembalikan `401 Unauthorized`. Apabila `ML_API_KEY` tidak diset (mode dev lokal), autentikasi otomatis dilewati. `GET /` dan `GET /health` tetap terbuka untuk *health check*.
 - **Mapping & Rumus 12 Fitur Wajib (`RestockInput`)** yang dihitung Express dari tabel `products` & `transactions` (mengacu ke [`ml-restock/Prediksi/train_model.py`](../ml-restock/Prediksi/train_model.py)):
   - Dari `products`: `harga_jual_standar`, `stok_saat_ini` (diambil dari kolom `products.stok_tersedia`), `stok_minimum`, `kategori` (harus salah satu dari 6 kategori baku: `Gitar`, `Keyboard`, `Drum`, `Speaker`, `Kabel & Konektor`, `Aksesoris & Part`).
-  - Dari `transactions` (agregasi penjualan produk terkait): `qty_terjual_7d`, `qty_terjual_14d`, `qty_terjual_30d`, `std_qty_30d`, `frekuensi_transaksi_30d`.
+  - Dari `transactions` (**wajib agregasi per minggu dulu, bukan per baris transaksi**, agar konsisten dengan data latih dan mencegah *train-serving skew*):
+    - Kelompokkan total `qty_terjual` per SKU ke dalam **4 bucket minggu terakhir** (masing-masing 7 hari: `w1` = minggu terbaru, `w2`, `w3`, `w4`; isi `0` jika suatu minggu tidak memiliki transaksi).
+    - `qty_terjual_7d = w1`
+    - `qty_terjual_14d = w1 + w2`
+    - `qty_terjual_30d = w1 + w2 + w3 + w4`
+    - `std_qty_30d = stddev_sample([w1, w2, w3, w4])` — standar deviasi sampel (`ddof=1` / `STDDEV_SAMP` di PostgreSQL) dari 4 angka total mingguan tersebut (isi `0` jika `null` atau seluruh minggu bernilai sama).
+    - `frekuensi_transaksi_30d` = total transaksi unik (`COUNT(DISTINCT transaction_id)`) pada periode 4 minggu terakhir tersebut.
   - Fitur turunan:
     - `sales_velocity = qty_terjual_30d / 30`
     - `days_of_supply = stok_saat_ini / (sales_velocity + 0.01)`
@@ -873,7 +882,8 @@ Mengambil daftar rekomendasi prioritas *restock* dari layanan ML FastAPI (`Tingg
   - `probabilities` dipetakan ke `probabilitas` (tetap dalam skala persen `0–100`).
   - Digabungkan dengan metadata produk dari PostgreSQL (`product_id`, `nama_produk_standar`, `stok_tersedia`, `stok_minimum`, dll.) lalu dibungkus dalam envelope standar `{ status, message, data }`.
 - **Error Handling & Fallback:**
-  - FastAPI mengembalikan `422 Unprocessable Entity` apabila validasi Pydantic gagal (mis. nilai negatif, field kurang, atau `items` kosong pada `POST /predict-batch`) dan `500` saat error internal.
+  - FastAPI mengembalikan `401 Unauthorized` apabila `ML_API_KEY` aktif di server namun header `X-API-Key` tidak ada atau tidak cocok.
+  - FastAPI mengembalikan `422 Unprocessable Entity` apabila validasi Pydantic gagal (mis. nilai negatif, field kurang, `items` kosong, atau `items` melebihi `100` item pada `POST /predict-batch`) dan `500` saat error internal.
   - Apabila `POST /predict-batch` / `POST /predict` mengalami timeout atau gagal (`5xx` / error jaringan), Express menangani secara aman dengan mengembalikan HTTP `503` **atau** menerapkan *graceful fallback* berbasis aturan ambang (`stok_tersedia <= stok_minimum` atau `days_of_supply <= 7` → `Tinggi`) disertai penanda `is_fallback: true` agar dasbor admin tetap berjalan tanpa crash.
 
 ### 7.3 `POST /api/v1/analytics/import-csv` (Admin — Opsional / Sinkronisasi Data)
