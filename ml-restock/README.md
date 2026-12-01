@@ -4,8 +4,10 @@ Dokumen ini memuat **Data Dictionary (Kamus Data)**, ringkasan proses **Data Wra
 
 ## 📚 Dokumentasi Project
 
-- [README Project](README.md)
+- [README Utama Repository](../README.md)
 - [Evaluasi Model](EVALUASI_MODEL.md)
+- [Kontrak REST API & Integrasi ML](../docs-qa/api-contract.md)
+- [ML Restock FastAPI (`API/main.py`)](API/main.py) — Swagger UI Produksi: https://api-ml.dzakilabs.my.id/docs
 
 ---
 
