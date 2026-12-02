@@ -147,7 +147,7 @@ router.get('/', validate(productQuerySchema, 'query'), run(async (req, res) => {
 
   const dataParams = [...params, limit, offset];
   const { rows } = await pool.query(
-    `SELECT * FROM products ${whereClause} ORDER BY ${sortCol} ${sortDir} LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+    `SELECT * FROM products ${whereClause} ORDER BY ${sortCol} ${sortDir}, product_id ASC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
     dataParams,
   );
 
@@ -241,6 +241,8 @@ router.post('/', validate(createProductSchema, 'body'), run(async (req, res) => 
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
+    // Serialize ID allocation until this insert commits.
+    await client.query('SELECT pg_advisory_xact_lock(260139, 26)');
     const productId = req.body.product_id || (await generateNextProductId(client));
 
     const { rows } = await client.query(
@@ -303,6 +305,10 @@ router.put(
       }
 
       const oldStock = Number(existing.rows[0].stok_tersedia);
+      if (req.body.expected_stok !== undefined && req.body.expected_stok !== oldStock) {
+        await client.query('ROLLBACK');
+        return fail(res, 409, 'Stok telah berubah. Muat ulang daftar produk sebelum menyimpan kembali.');
+      }
       const { rows } = await client.query(
         `UPDATE products SET
           nama_produk_standar = $1,
@@ -356,7 +362,7 @@ router.patch(
   validate(patchProductSchema, 'body'),
   run(async (req, res) => {
     const { product_id: productId } = req.params;
-    const { keterangan, ...fields } = req.body;
+    const { keterangan, expected_stok: expectedStock, ...fields } = req.body;
     const keys = Object.keys(fields);
     if (keys.length === 0) return fail(res, 400, 'Minimal satu field produk harus dikirim');
 
@@ -370,6 +376,10 @@ router.patch(
       }
 
       const oldStock = Number(existing.rows[0].stok_tersedia);
+      if (expectedStock !== undefined && expectedStock !== oldStock) {
+        await client.query('ROLLBACK');
+        return fail(res, 409, 'Stok telah berubah. Muat ulang daftar produk sebelum menyimpan kembali.');
+      }
       const assignments = keys.map((key, idx) => `${key} = $${idx + 1}`);
       assignments.push('updated_at = NOW()');
 
