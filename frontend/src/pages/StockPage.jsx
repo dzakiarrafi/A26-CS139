@@ -22,6 +22,7 @@ import {
 
 export default function StockPage() {
   const requestVersion = useRef(0);
+  const activeListVersion = useRef(0);
   const [products, setProducts] = useState([]);
   const [allActive, setAllActive] = useState([]);
   const [meta, setMeta] = useState({ page: 1, limit: 6, total: 0, total_pages: 1 });
@@ -68,23 +69,31 @@ export default function StockPage() {
     };
   }, []);
 
+  const fetchAllActive = useCallback(async () => {
+    const version = ++activeListVersion.current;
+    try {
+      const allRes = await getProducts({ is_archived: false, limit: 100 });
+      if (version !== activeListVersion.current) return;
+      setAllActive(allRes.data || []);
+    } catch {
+      // Abaikan jika gagal menyegarkan opsi dropdown; state terakhir tetap dipakai.
+    }
+  }, []);
+
   const fetchStock = useCallback(async () => {
     const version = ++requestVersion.current;
     setLoading(true);
     setError('');
     try {
-      const [pagedRes, allRes] = await Promise.all([
-        getProducts({
-          search,
-          status_stok: statusStok,
-          is_archived: false,
-          sort_by: 'stok_tersedia',
-          order: 'asc',
-          page,
-          limit: 6,
-        }),
-        getProducts({ is_archived: false, limit: 100 }),
-      ]);
+      const pagedRes = await getProducts({
+        search,
+        status_stok: statusStok,
+        is_archived: false,
+        sort_by: 'stok_tersedia',
+        order: 'asc',
+        page,
+        limit: 6,
+      });
       if (version !== requestVersion.current) return;
       if (page > (pagedRes.meta?.total_pages || 1)) {
         setPage(pagedRes.meta?.total_pages || 1);
@@ -92,7 +101,6 @@ export default function StockPage() {
       }
       setProducts(pagedRes.data || []);
       setMeta(pagedRes.meta || { page: 1, limit: 6, total: 0, total_pages: 1 });
-      setAllActive(allRes.data || []);
     } catch (err) {
       if (version !== requestVersion.current) return;
       setError(extractErrorMessage(err, 'Gagal memuat daftar stok'));
@@ -100,6 +108,10 @@ export default function StockPage() {
       if (version === requestVersion.current) setLoading(false);
     }
   }, [search, statusStok, page]);
+
+  useEffect(() => {
+    fetchAllActive();
+  }, [fetchAllActive]);
 
   useEffect(() => {
     fetchStock();
@@ -111,6 +123,7 @@ export default function StockPage() {
       `Stok ${updatedProduct.nama_produk_standar} diperbarui menjadi ${updatedProduct.stok_tersedia} ${updatedProduct.satuan}.`,
     );
     fetchStock();
+    fetchAllActive();
   };
 
   const startItem = meta.total === 0 ? 0 : (meta.page - 1) * meta.limit + 1;
@@ -131,7 +144,10 @@ export default function StockPage() {
 
         <button
           type="button"
-          onClick={() => setStockModal({ open: true, mode: 'in', product: null })}
+          onClick={() => {
+            fetchAllActive();
+            setStockModal({ open: true, mode: 'in', product: null });
+          }}
           className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-forest text-white text-sm font-semibold hover:bg-forest-hover transition-colors cursor-pointer"
         >
           <Plus className="w-4 h-4" />

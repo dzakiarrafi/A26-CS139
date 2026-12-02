@@ -99,8 +99,8 @@ export default function ProductFormModal({ open, onClose, product, onSaved }) {
 
     const nama = form.nama_produk_standar.trim();
     const harga = Number(form.harga_jual_standar);
-    const stok = Number(form.stok_tersedia);
-    const stokMin = Number(form.stok_minimum);
+    const stokText = form.stok_tersedia.trim();
+    const stokMinText = form.stok_minimum.trim();
 
     if (nama.length < 2) {
       setError('Nama produk minimal 2 karakter dan tidak boleh kosong.');
@@ -110,6 +110,13 @@ export default function ProductFormModal({ open, onClose, product, onSaved }) {
       setError('Harga jual harus berupa bilangan bulat minimal 0.');
       return;
     }
+    if (isEdit && (!stokText || !stokMinText)) {
+      setError('Stok tersedia dan batas stok minimum wajib diisi berupa bilangan bulat minimal 0.');
+      return;
+    }
+
+    const stok = stokText === '' ? 0 : Number(stokText);
+    const stokMin = stokMinText === '' ? 0 : Number(stokMinText);
     if (!Number.isSafeInteger(stok) || stok < 0 || !Number.isSafeInteger(stokMin) || stokMin < 0) {
       setError('Stok tersedia dan stok minimum harus berupa bilangan bulat minimal 0.');
       return;
@@ -263,7 +270,13 @@ export default function ProductFormModal({ open, onClose, product, onSaved }) {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label htmlFor="product-stok_tersedia" className="block text-xs font-semibold text-forest mb-1.5">
-              {isEdit ? 'Stok tersedia' : 'Stok awal (opsional)'}
+              {isEdit ? (
+                <>
+                  Stok tersedia <span className="text-red-500">*</span>
+                </>
+              ) : (
+                'Stok awal (opsional)'
+              )}
             </label>
             <input
               type="text"
@@ -273,13 +286,20 @@ export default function ProductFormModal({ open, onClose, product, onSaved }) {
               name="stok_tersedia"
               value={form.stok_tersedia}
               onChange={handleChange}
+              required={isEdit}
               className="w-full px-3.5 py-2.5 rounded-xl border border-line text-sm focus:outline-none focus:border-forest"
             />
           </div>
 
           <div>
             <label htmlFor="product-stok_minimum" className="block text-xs font-semibold text-forest mb-1.5">
-              Batas stok minimum (opsional)
+              {isEdit ? (
+                <>
+                  Batas stok minimum <span className="text-red-500">*</span>
+                </>
+              ) : (
+                'Batas stok minimum (opsional)'
+              )}
             </label>
             <input
               id="product-stok_minimum"
@@ -289,6 +309,7 @@ export default function ProductFormModal({ open, onClose, product, onSaved }) {
               name="stok_minimum"
               value={form.stok_minimum}
               onChange={handleChange}
+              required={isEdit}
               className="w-full px-3.5 py-2.5 rounded-xl border border-line text-sm focus:outline-none focus:border-forest"
             />
           </div>
@@ -373,7 +394,15 @@ export default function ProductFormModal({ open, onClose, product, onSaved }) {
           </button>
           <button
             type="submit"
-            disabled={submitting || readingPhoto || !form.nama_produk_standar.trim() || !form.kategori || !form.satuan || !form.harga_jual_standar}
+            disabled={
+              submitting ||
+              readingPhoto ||
+              !form.nama_produk_standar.trim() ||
+              !form.kategori ||
+              !form.satuan ||
+              !form.harga_jual_standar.trim() ||
+              (isEdit && (!form.stok_tersedia.trim() || !form.stok_minimum.trim()))
+            }
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-forest text-white text-sm font-semibold hover:bg-forest-hover transition-colors cursor-pointer disabled:opacity-60"
           >
             {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
