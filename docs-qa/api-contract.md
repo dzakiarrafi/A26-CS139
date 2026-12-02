@@ -283,6 +283,7 @@ Menambahkan produk baru ke database PostgreSQL. Jika `product_id` tidak dikirim 
 - `PATCH`: Pembaruan parsial (misal hanya mengubah `stok_tersedia`, `harga_jual_standar`, `stok_minimum`, `lokasi_rak`, `is_featured`, `is_archived`, atau `deskripsi` — minimal 1 field dikirim).
 - Field opsional `keterangan` (string | null, maks 250 karakter): dicatat ke riwayat `stock_movements` apabila `stok_tersedia` ikut diperbarui.
 - **Response (`200 OK`):** Mengembalikan objek produk yang telah diperbarui.
+- **Kontrol konflik stok:** `expected_stok` opsional (integer >= 0) berisi stok saat formulir dibuka. Jika berbeda dari stok database saat penyimpanan, API mengembalikan `409 Conflict` tanpa mengubah produk atau riwayat. UI harus memuat ulang data sebelum mencoba lagi.
 
 ### 4.8 `GET /api/v1/products/:product_id/stock-movements` (Admin)
 

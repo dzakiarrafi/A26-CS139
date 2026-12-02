@@ -63,6 +63,7 @@ export const createProductSchema = Joi.object({
 });
 
 export const updateProductSchema = Joi.object({
+  expected_stok: Joi.number().integer().min(0).optional(),
   nama_produk_standar: Joi.string().trim().min(2).max(150).required(),
   alias_utama_buku: Joi.string().trim().max(100).allow('', null).optional(),
   kategori: Joi.string().valid(...PRODUCT_CATEGORIES).required(),
@@ -79,6 +80,7 @@ export const updateProductSchema = Joi.object({
 });
 
 export const patchProductSchema = Joi.object({
+  expected_stok: Joi.number().integer().min(0).optional(),
   nama_produk_standar: Joi.string().trim().min(2).max(150),
   alias_utama_buku: Joi.string().trim().max(100).allow('', null),
   kategori: Joi.string().valid(...PRODUCT_CATEGORIES),
