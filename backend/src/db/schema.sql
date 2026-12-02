@@ -77,8 +77,12 @@ CREATE TABLE IF NOT EXISTS chat_histories (
   bot_reply TEXT NOT NULL,
   intent VARCHAR(30),
   is_out_of_context BOOLEAN NOT NULL DEFAULT FALSE,
+  is_fallback BOOLEAN NOT NULL DEFAULT FALSE,
   product_id VARCHAR(20) REFERENCES products(product_id) ON DELETE SET NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE chat_histories
+  ADD COLUMN IF NOT EXISTS is_fallback BOOLEAN NOT NULL DEFAULT FALSE;
 
 CREATE INDEX IF NOT EXISTS idx_chat_histories_session ON chat_histories (session_id, created_at DESC);
