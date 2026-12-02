@@ -54,6 +54,7 @@ export const productQuerySchema = Joi.object({
   kategori: Joi.string().valid(...PRODUCT_CATEGORY_QUERY_VALUES).optional(),
   status_stok: Joi.string().valid(...STOCK_STATUSES).optional(),
   is_featured: Joi.boolean().optional(),
+  is_archived: Joi.boolean().optional(),
   sort_by: Joi.string()
     .valid('product_id', 'nama_produk_standar', 'harga_jual_standar', 'stok_tersedia')
     .default('product_id'),
@@ -96,6 +97,7 @@ export const updateProductSchema = Joi.object({
   image_url: Joi.string().uri().allow('', null).optional(),
   is_featured: Joi.boolean().optional(),
   is_archived: Joi.boolean().optional(),
+  keterangan: Joi.string().trim().max(250).allow('', null).optional(),
 });
 
 export const patchProductSchema = Joi.object({
@@ -111,6 +113,7 @@ export const patchProductSchema = Joi.object({
   image_url: Joi.string().uri().allow('', null),
   is_featured: Joi.boolean(),
   is_archived: Joi.boolean(),
+  keterangan: Joi.string().trim().max(250).allow('', null),
 }).min(1);
 
 /**

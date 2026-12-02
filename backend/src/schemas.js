@@ -1,0 +1,108 @@
+import Joi from 'joi';
+
+export const PRODUCT_CATEGORIES = [
+  'Gitar',
+  'Keyboard',
+  'Drum',
+  'Speaker',
+  'Kabel & Konektor',
+  'Aksesoris & Part',
+];
+
+export const PRODUCT_CATEGORY_QUERY_VALUES = [
+  ...PRODUCT_CATEGORIES,
+  'Audio',
+  'Aksesoris',
+];
+
+export const PRODUCT_UNITS = ['Unit', 'Roll', 'Set', 'Pcs', 'Pasang'];
+export const STOCK_STATUSES = ['Tersedia', 'Menipis', 'Habis'];
+
+const PRODUCT_ID_PATTERN = /^PRD-\d{3,}$/;
+const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+export const productParamSchema = Joi.object({
+  product_id: Joi.string().trim().pattern(PRODUCT_ID_PATTERN).required().messages({
+    'string.pattern.base': '"product_id" harus berformat seperti PRD-001',
+  }),
+});
+
+export const productQuerySchema = Joi.object({
+  search: Joi.string().trim().max(100).allow('').optional(),
+  kategori: Joi.string().valid(...PRODUCT_CATEGORY_QUERY_VALUES).optional(),
+  status_stok: Joi.string().valid(...STOCK_STATUSES).optional(),
+  is_featured: Joi.boolean().optional(),
+  is_archived: Joi.boolean().optional(),
+  sort_by: Joi.string()
+    .valid('product_id', 'nama_produk_standar', 'harga_jual_standar', 'stok_tersedia')
+    .default('product_id'),
+  order: Joi.string().valid('asc', 'desc').default('asc'),
+  page: Joi.number().integer().min(1).default(1),
+  limit: Joi.number().integer().min(1).max(100).default(12),
+});
+
+export const createProductSchema = Joi.object({
+  product_id: Joi.string().trim().pattern(PRODUCT_ID_PATTERN).optional().messages({
+    'string.pattern.base': '"product_id" harus berformat seperti PRD-001',
+  }),
+  nama_produk_standar: Joi.string().trim().min(2).max(150).required(),
+  alias_utama_buku: Joi.string().trim().max(100).allow('', null).optional(),
+  kategori: Joi.string().valid(...PRODUCT_CATEGORIES).required(),
+  satuan: Joi.string().valid(...PRODUCT_UNITS).required(),
+  harga_jual_standar: Joi.number().integer().min(0).required(),
+  stok_tersedia: Joi.number().integer().min(0).required(),
+  stok_minimum: Joi.number().integer().min(0).default(1),
+  lokasi_rak: Joi.string().trim().max(50).allow('', null).optional(),
+  deskripsi: Joi.string().trim().max(1000).allow('', null).optional(),
+  sumber_data: Joi.string()
+    .valid('Primer_UMKM', 'Sintetis_Tim', 'Input_Admin')
+    .default('Input_Admin'),
+  image_url: Joi.string().uri().allow('', null).optional(),
+  is_featured: Joi.boolean().default(false),
+  is_archived: Joi.boolean().default(false),
+});
+
+export const updateProductSchema = Joi.object({
+  nama_produk_standar: Joi.string().trim().min(2).max(150).required(),
+  alias_utama_buku: Joi.string().trim().max(100).allow('', null).optional(),
+  kategori: Joi.string().valid(...PRODUCT_CATEGORIES).required(),
+  satuan: Joi.string().valid(...PRODUCT_UNITS).required(),
+  harga_jual_standar: Joi.number().integer().min(0).required(),
+  stok_tersedia: Joi.number().integer().min(0).required(),
+  stok_minimum: Joi.number().integer().min(0).required(),
+  lokasi_rak: Joi.string().trim().max(50).allow('', null).optional(),
+  deskripsi: Joi.string().trim().max(1000).allow('', null).optional(),
+  image_url: Joi.string().uri().allow('', null).optional(),
+  is_featured: Joi.boolean().optional(),
+  is_archived: Joi.boolean().optional(),
+  keterangan: Joi.string().trim().max(250).allow('', null).optional(),
+});
+
+export const patchProductSchema = Joi.object({
+  nama_produk_standar: Joi.string().trim().min(2).max(150),
+  alias_utama_buku: Joi.string().trim().max(100).allow('', null),
+  kategori: Joi.string().valid(...PRODUCT_CATEGORIES),
+  satuan: Joi.string().valid(...PRODUCT_UNITS),
+  harga_jual_standar: Joi.number().integer().min(0),
+  stok_tersedia: Joi.number().integer().min(0),
+  stok_minimum: Joi.number().integer().min(0),
+  lokasi_rak: Joi.string().trim().max(50).allow('', null),
+  deskripsi: Joi.string().trim().max(1000).allow('', null),
+  image_url: Joi.string().uri().allow('', null),
+  is_featured: Joi.boolean(),
+  is_archived: Joi.boolean(),
+  keterangan: Joi.string().trim().max(250).allow('', null),
+}).min(1);
+
+export const stockMovementQuerySchema = Joi.object({
+  jenis: Joi.string().valid('masuk', 'keluar', 'penyesuaian').optional(),
+  start_date: Joi.string().pattern(ISO_DATE_PATTERN).optional(),
+  end_date: Joi.string().pattern(ISO_DATE_PATTERN).optional(),
+  page: Joi.number().integer().min(1).default(1),
+  limit: Joi.number().integer().min(1).max(100).default(20),
+}).custom((value, helpers) => {
+  if (value.start_date && value.end_date && value.end_date < value.start_date) {
+    return helpers.message('"end_date" tidak boleh lebih awal dari "start_date"');
+  }
+  return value;
+});

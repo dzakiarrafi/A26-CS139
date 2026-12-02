@@ -180,6 +180,7 @@ Mengambil daftar produk dengan filter, pencarian, pengurutan, dan paginasi.
   - `kategori` (string, opsional): Salah satu dari `Gitar`, `Keyboard`, `Drum`, `Speaker`, `Kabel & Konektor`, `Aksesoris & Part`, `Audio`, `Aksesoris`.
   - `status_stok` (string, opsional): `Tersedia` | `Menipis` | `Habis`.
   - `is_featured` (boolean, opsional): `true` | `false` (untuk section *Produk Pilihan* di Beranda Figma).
+  - `is_archived` (boolean, opsional): `true` | `false` (default `false` untuk akses publik; admin dapat mengirim `?is_archived=true` untuk melihat produk yang diarsipkan).
   - `sort_by` (string, opsional, default `product_id`): `product_id` | `nama_produk_standar` | `harga_jual_standar` | `stok_tersedia`.
   - `order` (string, opsional, default `asc`): `asc` | `desc`.
   - `page` (integer, opsional, default `1`, min `1`).
@@ -280,6 +281,7 @@ Menambahkan produk baru ke database PostgreSQL. Jika `product_id` tidak dikirim 
 
 - `PUT`: Pembaruan data lengkap produk (wajib menyertakan seluruh field utama produk kecuali `product_id`).
 - `PATCH`: Pembaruan parsial (misal hanya mengubah `stok_tersedia`, `harga_jual_standar`, `stok_minimum`, `lokasi_rak`, `is_featured`, `is_archived`, atau `deskripsi` — minimal 1 field dikirim).
+- Field opsional `keterangan` (string | null, maks 250 karakter): dicatat ke riwayat `stock_movements` apabila `stok_tersedia` ikut diperbarui.
 - **Response (`200 OK`):** Mengembalikan objek produk yang telah diperbarui.
 
 ### 4.8 `GET /api/v1/products/:product_id/stock-movements` (Admin)
