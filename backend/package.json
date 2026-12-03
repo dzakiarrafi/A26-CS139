@@ -7,6 +7,7 @@
   "scripts": {
     "start": "nodemon ./src/server.js",
     "lint": "eslint ./",
+    "test": "node --test",
     "db:migrate": "node ./src/db/migrate.js",
     "db:seed": "node ./src/db/seed.js"
   },
