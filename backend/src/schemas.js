@@ -108,3 +108,29 @@ export const stockMovementQuerySchema = Joi.object({
   }
   return value;
 });
+
+export const createTransactionSchema = Joi.object({
+  tanggal: Joi.string().pattern(ISO_DATE_PATTERN).optional(),
+  product_id: Joi.string().trim().pattern(PRODUCT_ID_PATTERN).required().messages({
+    'string.pattern.base': '"product_id" harus berformat seperti PRD-001',
+  }),
+  qty_terjual: Joi.number().integer().min(1).required(),
+  harga_satuan: Joi.number().min(0).optional(),
+  uang_masuk: Joi.number().min(0).optional(),
+  uang_keluar: Joi.number().min(0).default(0),
+  metode_bayar: Joi.string().valid('Tunai', 'Transfer Mandiri').required(),
+  status_pembayaran: Joi.string().valid('Lunas', 'DP', 'Belum Bayar').default('Lunas'),
+  customer_name: Joi.string().trim().max(100).allow('', null).optional(),
+  customer_whatsapp: Joi.string().trim().max(20).allow('', null).optional(),
+  due_date: Joi.string().pattern(ISO_DATE_PATTERN).allow(null).optional(),
+  notes: Joi.string().trim().max(500).allow('', null).optional(),
+}).custom((value, helpers) => {
+  if (['DP', 'Belum Bayar'].includes(value.status_pembayaran) && !value.due_date) {
+    return helpers.message('"due_date" wajib diisi untuk pembayaran DP atau Belum Bayar');
+  }
+  if (['DP', 'Belum Bayar'].includes(value.status_pembayaran) && value.uang_masuk === undefined) {
+    return helpers.message('"uang_masuk" wajib diisi untuk pembayaran DP atau Belum Bayar');
+  }
+  return value;
+});
+
