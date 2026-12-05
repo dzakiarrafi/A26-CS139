@@ -51,6 +51,40 @@ def get_cached_model(_df_tx: pd.DataFrame, _df_produk: pd.DataFrame):
     return load_local_model(_df_tx, _df_produk)
 
 
+def get_ml_api_config() -> tuple[str, str]:
+    """Baca konfigurasi ML API dari environment variable atau Streamlit Secrets."""
+    api_url = os.getenv("ML_API_URL", "").strip()
+    if not api_url:
+        try:
+            api_url = str(st.secrets.get("ML_API_URL", "")).strip()
+        except Exception:
+            api_url = ""
+    if not api_url:
+        api_url = DEFAULT_API_URL
+
+    api_key = os.getenv("ML_API_KEY", "").strip()
+    if not api_key:
+        try:
+            api_key = str(st.secrets.get("ML_API_KEY", "")).strip()
+        except Exception:
+            api_key = ""
+
+    return api_url, api_key
+
+
+@st.cache_data(show_spinner=False, ttl=300)
+def _fetch_api_predictions(
+    df_sku: pd.DataFrame, api_url: str, _api_key: str
+) -> pd.DataFrame:
+    """Panggil FastAPI produksi dengan cache 5 menit; error tidak ikut ter-cache."""
+    df_result, err = predict_restock_api(
+        df_sku, api_url=api_url, api_key=_api_key or None
+    )
+    if err:
+        raise RuntimeError(err)
+    return df_result
+
+
 def init_session_state() -> None:
     """Inisialisasi dataset aktif pada session_state."""
     df_prod_default, df_tx_default, _ = get_base_data()
@@ -191,28 +225,22 @@ def render_sidebar():
     )
 
     st.sidebar.divider()
-    st.sidebar.subheader("🤖 Mode Prediksi Restock")
-    inference_mode = st.sidebar.radio(
-        "Sumber Inferensi",
-        options=["Model Lokal (Gradient Boosting)", "FastAPI Produksi"],
-        index=0,
-    )
-    api_url = DEFAULT_API_URL
-    api_key: Optional[str] = None
-    if inference_mode == "FastAPI Produksi":
-        api_url = st.sidebar.text_input("URL FastAPI", value=DEFAULT_API_URL)
-        secret_key = os.getenv("ML_API_KEY", "")
-        if not secret_key:
-            try:
-                secret_key = str(st.secrets.get("ML_API_KEY", ""))
-            except Exception:
-                secret_key = ""
-        api_key = st.sidebar.text_input(
-            "X-API-Key",
-            value=secret_key,
-            type="password",
-            help="Isi X-API-Key server FastAPI (atau atur ML_API_KEY di Streamlit Secrets / env).",
-        )
+    api_url, api_key = get_ml_api_config()
+    if api_key:
+        inference_mode = "FastAPI Produksi"
+        with st.sidebar.expander("⚙️ Pengaturan Lanjutan", expanded=False):
+            inference_mode = st.radio(
+                "Sumber Inferensi",
+                options=["FastAPI Produksi", "Model Lokal (Gradient Boosting)"],
+                index=0,
+            )
+    else:
+        inference_mode = "Model Lokal (Gradient Boosting)"
+        with st.sidebar.expander("⚙️ Pengaturan Lanjutan", expanded=False):
+            st.caption(
+                "Mode **FastAPI Produksi** akan aktif otomatis apabila `ML_API_KEY` "
+                "dikonfigurasi pada Streamlit Secrets atau environment variable."
+            )
 
     return {
         "start_date": pd.Timestamp(start_date),
@@ -248,19 +276,22 @@ def main() -> None:
     )
 
     model, model_source = get_cached_model(df_tx, df_produk)
-    api_error: Optional[str] = None
+    api_fallback = False
     if filters["inference_mode"] == "FastAPI Produksi" and not df_sku_features.empty:
-        df_pred, api_error = predict_restock_api(
-            df_sku_features,
-            api_url=filters["api_url"],
-            api_key=filters["api_key"],
-        )
-        if api_error:
+        try:
+            df_pred = _fetch_api_predictions(
+                df_sku_features,
+                filters["api_url"],
+                filters["api_key"] or "",
+            )
+            model_source = "FastAPI Produksi"
+        except Exception:
+            api_fallback = True
             df_pred = predict_restock_local(model, df_sku_features)
-        else:
-            model_source = f"FastAPI Produksi (`{filters['api_url']}`)"
     else:
         df_pred = predict_restock_local(model, df_sku_features)
+
+    st.sidebar.caption(f"🤖 **Model aktif:** {model_source}")
 
     # Header & KPI Utama
     st.title("📊 Dasbor Analitik Bisnis & Prediksi Restock")
@@ -270,10 +301,10 @@ def main() -> None:
         f"Kategori: **{len(filters['categories'])}** dipilih"
     )
 
-    if api_error:
+    if api_fallback:
         st.warning(
-            f"FastAPI produksi tidak dapat dijangkau/ditolak ({api_error}). "
-            f"Menggunakan fallback: {model_source}."
+            "Layanan FastAPI produksi sedang tidak tersedia atau menolak permintaan. "
+            f"Dasbor otomatis beralih ke fallback: {model_source}."
         )
 
     with st.expander("ℹ️ Transparansi Sumber Data & Keterbatasan (README Section 1)", expanded=False):

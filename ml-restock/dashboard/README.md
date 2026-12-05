@@ -23,9 +23,11 @@ streamlit run app.py
 1. Pilih repository GitHub proyek ini.
 2. Atur **Main file path** ke: `ml-restock/dashboard/app.py`.
 3. Pastikan file `ml-restock/dashboard/requirements.txt` terdeteksi oleh Streamlit Cloud.
-4. *(Opsional)* Tambahkan `ML_API_KEY` di **App Settings → Secrets** jika ingin menggunakan mode inferensi **FastAPI Produksi** (`https://api-ml.dzakilabs.my.id`):
+4. Tambahkan `ML_API_KEY` (dan opsional `ML_API_URL`) di **App Settings → Secrets** agar dasbor otomatis menggunakan **FastAPI Produksi** (`https://api-ml.dzakilabs.my.id`, lengkap dengan cache 5 menit dan *fallback* otomatis ke model lokal bila API tidak tersedia), tanpa menampilkan input kredensial di antarmuka pengguna:
    ```toml
    ML_API_KEY = "isi-api-key-anda"
+   # Opsional jika menggunakan URL backend ML selain default:
+   # ML_API_URL = "https://api-ml.dzakilabs.my.id"
    ```
 
 ## Ketentuan Format Unggah CSV
