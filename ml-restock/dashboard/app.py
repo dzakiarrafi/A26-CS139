@@ -107,7 +107,9 @@ def render_sidebar():
     with st.sidebar.expander("📤 Unggah Pembaruan CSV", expanded=False):
         st.caption(
             "Unggah pembaruan `clean_transaksi_penjualan.csv` atau `clean_master_produk.csv` "
-            "sesuai skema pada README."
+            "sesuai skema pada README. Pembaruan ini hanya berlaku pada sesi browser aktif "
+            "(kembali ke dataset bawaan saat halaman di-refresh; pencatatan permanen dilakukan "
+            "melalui aplikasi Web Admin / database)."
         )
         upload_mode = st.radio(
             "Mode pembaruan transaksi",
