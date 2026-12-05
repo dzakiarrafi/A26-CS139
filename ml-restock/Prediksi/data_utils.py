@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
+import uuid
 
 import numpy as np
 import pandas as pd
@@ -20,6 +21,7 @@ DATA_MODEL_DIR = PROJECT_ROOT / "Data Model"
 API_DIR = PROJECT_ROOT / "API"
 
 DEFAULT_API_URL = "https://api-ml.dzakilabs.my.id"
+MAX_BATCH_SIZE = 100
 
 REQUIRED_PRODUCT_COLS = [
     "product_id",
@@ -93,6 +95,9 @@ def load_default_datasets() -> Tuple[pd.DataFrame, pd.DataFrame, Optional[pd.Dat
 
 def validate_and_prepare_products(df_raw: pd.DataFrame) -> Tuple[pd.DataFrame, List[str]]:
     """Validasi dan normalisasi CSV master produk sesuai kamus data README."""
+    if df_raw.empty:
+        raise ValueError("File CSV master produk tidak memiliki baris data.")
+
     missing = [col for col in REQUIRED_PRODUCT_COLS if col not in df_raw.columns]
     if missing:
         raise ValueError(
@@ -101,6 +106,10 @@ def validate_and_prepare_products(df_raw: pd.DataFrame) -> Tuple[pd.DataFrame, L
 
     df = df_raw.copy()
     warnings: List[str] = []
+
+    if df["product_id"].isna().any() or (df["product_id"].astype(str).str.strip() == "").any():
+        raise ValueError("Kolom `product_id` tidak boleh kosong.")
+    df["product_id"] = df["product_id"].astype(str).str.strip()
 
     defaults = {
         "alias_utama_buku": "-",
@@ -114,11 +123,15 @@ def validate_and_prepare_products(df_raw: pd.DataFrame) -> Tuple[pd.DataFrame, L
             warnings.append(f"Kolom `{col}` tidak ada, diisi nilai default `{default_val}`.")
 
     for num_col in ["harga_jual_standar", "stok_tersedia", "stok_minimum"]:
-        df[num_col] = pd.to_numeric(df[num_col], errors="coerce").fillna(0)
+        parsed = pd.to_numeric(df[num_col], errors="coerce")
+        if parsed.isna().any():
+            raise ValueError(f"Kolom `{num_col}` harus berisi angka valid (tidak boleh kosong/teks).")
+        if (parsed < 0).any():
+            raise ValueError(f"Kolom `{num_col}` tidak boleh bernilai negatif (< 0).")
+        df[num_col] = parsed
 
-    df["stok_tersedia"] = df["stok_tersedia"].clip(lower=0).astype(int)
-    df["stok_minimum"] = df["stok_minimum"].clip(lower=0).astype(int)
-    df["product_id"] = df["product_id"].astype(str).str.strip()
+    df["stok_tersedia"] = df["stok_tersedia"].astype(int)
+    df["stok_minimum"] = df["stok_minimum"].astype(int)
     df = df.drop_duplicates(subset=["product_id"], keep="last").reset_index(drop=True)
 
     return df, warnings
@@ -128,6 +141,9 @@ def validate_and_prepare_transactions(
     df_raw: pd.DataFrame, df_produk: pd.DataFrame
 ) -> Tuple[pd.DataFrame, List[str]]:
     """Validasi, bersihkan, dan imputasi CSV transaksi penjualan sesuai kamus data README."""
+    if df_raw.empty:
+        raise ValueError("File CSV transaksi penjualan tidak memiliki baris data.")
+
     missing = [col for col in REQUIRED_TX_COLS if col not in df_raw.columns]
     if missing:
         raise ValueError(
@@ -143,15 +159,28 @@ def validate_and_prepare_transactions(
         warnings.append(f"{invalid_dates} baris dengan tanggal tidak valid dihapus.")
         df = df.dropna(subset=["tanggal"]).copy()
 
-    df["product_id"] = df["product_id"].astype(str).str.strip()
+    if df.empty:
+        raise ValueError("Seluruh baris transaksi memiliki format tanggal tidak valid.")
+
+    qty_parsed = pd.to_numeric(df["qty_terjual"], errors="coerce")
+    if qty_parsed.isna().any() or (qty_parsed <= 0).any():
+        raise ValueError("Nilai `qty_terjual` harus berupa angka lebih besar dari 0.")
+    df["qty_terjual"] = qty_parsed.astype(int)
+
+    df["product_id"] = df["product_id"].fillna("").astype(str).str.strip()
     valid_ids = set(df_produk["product_id"].astype(str))
-    unknown_ids = int((~df["product_id"].isin(valid_ids)).sum())
+    unknown_mask = ~df["product_id"].isin(valid_ids)
+    unknown_ids = int(unknown_mask.sum())
     if unknown_ids > 0:
         warnings.append(
-            f"{unknown_ids} baris memiliki `product_id` yang tidak terdaftar di master produk."
+            f"{unknown_ids} baris memiliki `product_id` tidak terdaftar di master produk dan dihapus."
         )
+        df = df[~unknown_mask].copy()
 
-    df["qty_terjual"] = pd.to_numeric(df["qty_terjual"], errors="coerce").fillna(1).clip(lower=1).astype(int)
+    if df.empty:
+        raise ValueError(
+            "Tidak ada baris transaksi valid yang tersisa (seluruh `product_id` tidak terdaftar di master produk)."
+        )
 
     price_map = df_produk.set_index("product_id")["harga_jual_standar"].to_dict()
     if "harga_satuan" not in df.columns:
@@ -174,9 +203,21 @@ def validate_and_prepare_transactions(
     else:
         df["uang_keluar"] = pd.to_numeric(df["uang_keluar"], errors="coerce").fillna(0.0)
 
+    batch_id = uuid.uuid4().hex[:6].upper()
     if "transaction_id" not in df.columns:
-        df["transaction_id"] = [f"TRX-UPL-{i + 1:04d}" for i in range(len(df))]
-        warnings.append("Kolom `transaction_id` dibuat otomatis dengan format `TRX-UPL-XXXX`.")
+        df["transaction_id"] = [f"TRX-UPL-{batch_id}-{i + 1:04d}" for i in range(len(df))]
+        warnings.append("Kolom `transaction_id` dibuat otomatis dengan ID unik.")
+    else:
+        tx_id_str = df["transaction_id"].astype(str).str.strip()
+        missing_tx_mask = df["transaction_id"].isna() | (tx_id_str == "")
+        if missing_tx_mask.any():
+            generated = [
+                f"TRX-UPL-{batch_id}-{i + 1:04d}"
+                for i in range(int(missing_tx_mask.sum()))
+            ]
+            df.loc[missing_tx_mask, "transaction_id"] = generated
+            warnings.append("Sebagian `transaction_id` kosong dan dibuatkan ID unik otomatis.")
+        df["transaction_id"] = df["transaction_id"].astype(str).str.strip()
 
     defaults = {
         "metode_bayar": "Tidak Tercatat",
@@ -241,39 +282,74 @@ def build_sku_feature_table(
         total_omzet=("uang_masuk", "sum"),
     )
 
-    w7_start = ref_date - pd.Timedelta(days=6)
-    w14_start = ref_date - pd.Timedelta(days=13)
-    w30_start = ref_date - pd.Timedelta(days=29)
-
-    tx_30 = df_tx[(df_tx["tanggal"] >= w30_start) & (df_tx["tanggal"] <= ref_date)].copy()
-    tx_14 = tx_30[tx_30["tanggal"] >= w14_start]
-    tx_7 = tx_30[tx_30["tanggal"] >= w7_start]
-
-    agg_7 = tx_7.groupby("product_id")["qty_terjual"].sum().rename("qty_terjual_7d")
-    agg_14 = tx_14.groupby("product_id")["qty_terjual"].sum().rename("qty_terjual_14d")
-    agg_30 = tx_30.groupby("product_id")["qty_terjual"].sum().rename("qty_terjual_30d")
-    freq_30 = tx_30.groupby("product_id")["transaction_id"].nunique().rename("frekuensi_transaksi_30d")
-
-    # Standar deviasi mingguan dalam 30 hari terakhir (selaras dengan rolling 4 minggu pada train_model.py)
-    if not tx_30.empty:
-        tx_30["minggu"] = tx_30["tanggal"].dt.to_period("W").apply(lambda r: r.start_time)
-        weekly = (
-            tx_30.groupby(["product_id", "minggu"])["qty_terjual"]
-            .sum()
-            .reset_index()
-        )
-        std_30 = weekly.groupby("product_id")["qty_terjual"].std().fillna(0.0).rename("std_qty_30d")
-    else:
-        std_30 = pd.Series(dtype=float, name="std_qty_30d")
-
     df_sku = df_produk.copy()
     df_sku["stok_saat_ini"] = df_sku["stok_tersedia"].astype(float)
     df_sku = df_sku.merge(agg_all, on="product_id", how="left")
-    df_sku = df_sku.merge(agg_7, on="product_id", how="left")
-    df_sku = df_sku.merge(agg_14, on="product_id", how="left")
-    df_sku = df_sku.merge(agg_30, on="product_id", how="left")
-    df_sku = df_sku.merge(freq_30, on="product_id", how="left")
-    df_sku = df_sku.merge(std_30, on="product_id", how="left")
+
+    # 5 fitur rolling mingguan diselaraskan dengan train_model.py & api-contract.md (Bagian 7.2)
+    if not df_tx.empty and not df_produk.empty:
+        tx_ml = df_tx.copy()
+        tx_ml["minggu"] = tx_ml["tanggal"].dt.to_period("W").apply(lambda r: r.start_time)
+        tx_per_week = tx_ml.groupby("minggu")["transaction_id"].nunique()
+        active_weeks = tx_per_week[tx_per_week >= 10].index
+        tx_active = tx_ml[tx_ml["minggu"].isin(active_weeks)] if len(active_weeks) > 0 else tx_ml
+
+        weekly_sales = tx_active.groupby(["product_id", "minggu"], as_index=False).agg(
+            qty_mingguan=("qty_terjual", "sum"),
+            frekuensi_mingguan=("transaction_id", "nunique"),
+        )
+
+        latest_week = weekly_sales["minggu"].max()
+        min_week = max(weekly_sales["minggu"].min(), latest_week - pd.Timedelta(weeks=3))
+        week_range = pd.date_range(min_week, latest_week, freq="W-MON")
+
+        grid = pd.MultiIndex.from_product(
+            [df_produk["product_id"].unique(), week_range],
+            names=["product_id", "minggu"],
+        ).to_frame(index=False)
+
+        df_panel = (
+            grid.merge(weekly_sales, on=["product_id", "minggu"], how="left")
+            .fillna({"qty_mingguan": 0.0, "frekuensi_mingguan": 0.0})
+            .sort_values(["product_id", "minggu"])
+            .reset_index(drop=True)
+        )
+
+        grp = df_panel.groupby("product_id")
+        df_panel["qty_terjual_7d"] = df_panel["qty_mingguan"]
+        df_panel["qty_terjual_14d"] = grp["qty_mingguan"].transform(
+            lambda s: s.rolling(2, min_periods=1).sum()
+        )
+        df_panel["qty_terjual_30d"] = grp["qty_mingguan"].transform(
+            lambda s: s.rolling(4, min_periods=1).sum()
+        )
+        df_panel["std_qty_30d"] = grp["qty_mingguan"].transform(
+            lambda s: s.rolling(4, min_periods=1).std().fillna(0.0)
+        )
+        df_panel["frekuensi_transaksi_30d"] = grp["frekuensi_mingguan"].transform(
+            lambda s: s.rolling(4, min_periods=1).sum()
+        )
+
+        rolling_latest = df_panel[df_panel["minggu"] == latest_week][
+            [
+                "product_id",
+                "qty_terjual_7d",
+                "qty_terjual_14d",
+                "qty_terjual_30d",
+                "std_qty_30d",
+                "frekuensi_transaksi_30d",
+            ]
+        ]
+        df_sku = df_sku.merge(rolling_latest, on="product_id", how="left")
+    else:
+        for col in [
+            "qty_terjual_7d",
+            "qty_terjual_14d",
+            "qty_terjual_30d",
+            "std_qty_30d",
+            "frekuensi_transaksi_30d",
+        ]:
+            df_sku[col] = 0.0
 
     for col in [
         "total_trx",
@@ -323,7 +399,11 @@ def _train_fallback_model(df_tx: pd.DataFrame, df_produk: pd.DataFrame) -> Any:
     df = df.sort_values(["tanggal", "transaction_id"]).reset_index(drop=True)
     df["minggu"] = df["tanggal"].dt.to_period("W").apply(lambda r: r.start_time)
 
-    weekly_sales = df.groupby(["product_id", "minggu"], as_index=False).agg(
+    tx_per_week = df.groupby("minggu")["transaction_id"].nunique()
+    active_weeks = tx_per_week[tx_per_week >= 10].index
+    df_active = df[df["minggu"].isin(active_weeks)] if len(active_weeks) > 0 else df
+
+    weekly_sales = df_active.groupby(["product_id", "minggu"], as_index=False).agg(
         qty_mingguan=("qty_terjual", "sum"),
         frekuensi_mingguan=("transaction_id", "nunique"),
     )
@@ -411,8 +491,8 @@ def load_local_model(
     """Muat `model_restock.joblib` jika kompatibel, atau fallback ke training di memori."""
     candidates = [
         BASE_DIR / "model_restock.joblib",
-        DATA_MODEL_DIR / "model_restock.joblib",
         API_DIR / "model_restock.joblib",
+        DATA_MODEL_DIR / "model_restock.joblib",
     ]
     try:
         import joblib
@@ -479,7 +559,10 @@ def predict_restock_api(
     api_key: Optional[str] = None,
     timeout: int = 15,
 ) -> Tuple[pd.DataFrame, Optional[str]]:
-    """Kirim batch fitur ke endpoint `/predict-batch` FastAPI produksi."""
+    """Kirim batch fitur ke endpoint `/predict-batch` FastAPI produksi (maks 100 SKU/request)."""
+    if df_sku.empty:
+        return df_sku.copy(), None
+
     items: List[Dict[str, Any]] = []
     for _, row in df_sku.iterrows():
         item: Dict[str, Any] = {"product_id": str(row["product_id"])}
@@ -494,26 +577,91 @@ def predict_restock_api(
         headers["X-API-Key"] = api_key.strip()
 
     endpoint = f"{api_url.rstrip('/')}/predict-batch"
-    try:
-        resp = requests.post(endpoint, json={"items": items}, headers=headers, timeout=timeout)
-    except requests.RequestException as exc:
-        return df_sku, f"Gagal menghubungi server FastAPI: {exc}"
+    pred_map: Dict[str, Dict[str, Any]] = {}
 
-    if resp.status_code != 200:
-        return df_sku, f"HTTP {resp.status_code}: {resp.text}"
+    for start_idx in range(0, len(items), MAX_BATCH_SIZE):
+        chunk = items[start_idx : start_idx + MAX_BATCH_SIZE]
+        try:
+            resp = requests.post(
+                endpoint, json={"items": chunk}, headers=headers, timeout=timeout
+            )
+        except requests.RequestException as exc:
+            return df_sku, f"Gagal menghubungi server FastAPI: {exc}"
 
-    try:
-        data = resp.json()
-    except ValueError as exc:
-        return df_sku, f"Respons FastAPI bukan JSON valid: {exc}"
-    pred_map = {r["product_id"]: r for r in data.get("results", [])}
+        if resp.status_code != 200:
+            return df_sku, f"HTTP {resp.status_code}: {resp.text}"
+
+        try:
+            data = resp.json()
+        except ValueError as exc:
+            return df_sku, f"Respons FastAPI bukan JSON valid: {exc}"
+
+        for r in data.get("results", []):
+            pid = r.get("product_id")
+            if pid is not None:
+                pred_map[str(pid)] = r
 
     result = df_sku.copy()
     result["prioritas_restock"] = result["product_id"].map(
-        lambda pid: pred_map.get(pid, {}).get("prediction", "Rendah")
+        lambda pid: pred_map.get(str(pid), {}).get("prediction", "Rendah")
     )
     for label in ["Tinggi", "Sedang", "Rendah"]:
         result[f"prob_{label.lower()}"] = result["product_id"].map(
-            lambda pid, lbl=label: pred_map.get(pid, {}).get("probabilities", {}).get(lbl, 0.0)
+            lambda pid, lbl=label: pred_map.get(str(pid), {}).get("probabilities", {}).get(lbl, 0.0)
         )
     return result, None
+
+
+def _safe_float(value: Any, decimals: int = 2) -> float:
+    """Konversi nilai numerik menjadi float finite untuk serialisasi JSON."""
+    try:
+        num = float(value)
+    except (TypeError, ValueError):
+        return 0.0
+    if not np.isfinite(num):
+        return 0.0
+    return round(num, decimals)
+
+
+def _safe_int(value: Any) -> int:
+    """Konversi nilai numerik menjadi int finite untuk serialisasi JSON."""
+    try:
+        num = float(value)
+    except (TypeError, ValueError):
+        return 0
+    if not np.isfinite(num):
+        return 0
+    return int(round(num))
+
+
+def build_web_integration_payload(df_pred: pd.DataFrame) -> Dict[str, Any]:
+    """Susun payload JSON sesuai kontrak `/api/v1/analytics/restock-priorities`."""
+    results: List[Dict[str, Any]] = []
+    for _, row in df_pred.iterrows():
+        results.append(
+            {
+                "product_id": str(row.get("product_id", "")),
+                "nama_produk_standar": str(row.get("nama_produk_standar", "")),
+                "kategori": str(row.get("kategori", "")),
+                "lokasi_rak": str(row.get("lokasi_rak", "")),
+                "stok_tersedia": _safe_int(row.get("stok_tersedia", 0)),
+                "stok_minimum": _safe_int(row.get("stok_minimum", 0)),
+                "qty_terjual_30d": _safe_int(row.get("qty_terjual_30d", 0)),
+                "sales_velocity": _safe_float(row.get("sales_velocity", 0.0), 2),
+                "days_of_supply": _safe_float(row.get("days_of_supply", 0.0), 1),
+                "rasio_stok_minimum": _safe_float(row.get("rasio_stok_minimum", 0.0), 2),
+                "usulan_stok_minimum": _safe_int(row.get("usulan_stok_minimum", 0)),
+                "prioritas_restock": str(row.get("prioritas_restock", "Rendah")),
+                "probabilitas": {
+                    "Tinggi": _safe_float(row.get("prob_tinggi", 0.0), 2),
+                    "Sedang": _safe_float(row.get("prob_sedang", 0.0), 2),
+                    "Rendah": _safe_float(row.get("prob_rendah", 0.0), 2),
+                },
+            }
+        )
+
+    return {
+        "status": "success",
+        "message": "Rekomendasi prioritas restock berhasil diambil",
+        "data": results,
+    }

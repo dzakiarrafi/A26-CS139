@@ -13,12 +13,12 @@ from typing import Optional
 
 import pandas as pd
 import plotly.express as px
-import plotly.graph_objects as go
 import streamlit as st
 
 from data_utils import (
     DEFAULT_API_URL,
     build_sku_feature_table,
+    build_web_integration_payload,
     load_default_datasets,
     load_local_model,
     merge_transactions_with_products,
@@ -60,6 +60,8 @@ def init_session_state() -> None:
         st.session_state["df_tx"] = df_tx_default
     if "upload_notes" not in st.session_state:
         st.session_state["upload_notes"] = []
+    if "data_version" not in st.session_state:
+        st.session_state["data_version"] = 0
 
 
 def render_sidebar():
@@ -133,8 +135,9 @@ def render_sidebar():
 
                 if not notes and uploaded_prod is None and uploaded_tx is None:
                     st.warning("Pilih minimal satu file CSV sebelum menekan Terapkan.")
-                else:
+                elif notes:
                     st.session_state["upload_notes"] = notes
+                    st.session_state["data_version"] += 1
 
         with col_reset:
             if st.button("Reset Default", use_container_width=True):
@@ -144,6 +147,7 @@ def render_sidebar():
                 st.session_state["upload_notes"] = [
                     "Dataset dikembalikan ke bawaan (`ml-restock/Dataset/`)."
                 ]
+                st.session_state["data_version"] += 1
                 st.rerun()
 
     for note in st.session_state["upload_notes"]:
@@ -155,13 +159,24 @@ def render_sidebar():
     st.sidebar.divider()
     st.sidebar.subheader("🔎 Filter Analitik")
 
-    min_date = df_tx["tanggal"].min().date()
-    max_date = df_tx["tanggal"].max().date()
+    valid_dates = (
+        df_tx["tanggal"].dropna()
+        if not df_tx.empty and "tanggal" in df_tx.columns
+        else pd.Series(dtype="datetime64[ns]")
+    )
+    if valid_dates.empty:
+        today = pd.Timestamp.today().date()
+        min_date, max_date = today, today
+    else:
+        min_date = valid_dates.min().date()
+        max_date = valid_dates.max().date()
+
     date_range = st.sidebar.date_input(
         "Periode Tanggal Transaksi",
         value=(min_date, max_date),
         min_value=min_date,
         max_value=max_date,
+        key=f"date_range_{st.session_state['data_version']}",
     )
     if isinstance(date_range, tuple) and len(date_range) == 2:
         start_date, end_date = date_range
@@ -557,10 +572,14 @@ def main() -> None:
             st.info("Tidak ada produk pada kategori terpilih.")
         else:
             prio_order = {"Tinggi": 0, "Sedang": 1, "Rendah": 2}
-            df_pred["prio_rank"] = df_pred["prioritas_restock"].map(prio_order).fillna(3)
-            df_pred_sorted = df_pred.sort_values(
-                ["prio_rank", "est_hari_habis", "rasio_stok_vs_min"]
-            ).reset_index(drop=True)
+            df_pred_sorted = (
+                df_pred.assign(
+                    prio_rank=df_pred["prioritas_restock"].map(prio_order).fillna(3)
+                )
+                .sort_values(["prio_rank", "days_of_supply", "rasio_stok_vs_min"])
+                .drop(columns=["prio_rank"])
+                .reset_index(drop=True)
+            )
 
             cnt_tinggi = int((df_pred_sorted["prioritas_restock"] == "Tinggi").sum())
             cnt_sedang = int((df_pred_sorted["prioritas_restock"] == "Sedang").sum())
@@ -572,8 +591,8 @@ def main() -> None:
             r3.metric("🟢 Prioritas Rendah (Aman)", f"{cnt_rendah} SKU")
 
             fig_ketahanan = px.bar(
-                df_pred_sorted.sort_values("est_hari_habis", ascending=True),
-                x="est_hari_habis",
+                df_pred_sorted.sort_values("days_of_supply", ascending=True),
+                x="days_of_supply",
                 y="nama_produk_standar",
                 color="prioritas_restock",
                 orientation="h",
@@ -582,9 +601,9 @@ def main() -> None:
                     "Sedang": "#ff7f0e",
                     "Rendah": "#2ca02c",
                 },
-                title="Estimasi Ketahanan Stok & Rekomendasi Prioritas Restock",
+                title="Ketahanan Stok (Days of Supply 30 Hari Terakhir) & Prioritas Restock",
                 labels={
-                    "est_hari_habis": "Estimasi Hari Habis Stok (Hari)",
+                    "days_of_supply": "Days of Supply (Hari)",
                     "nama_produk_standar": "Produk",
                     "prioritas_restock": "Prioritas Restock",
                 },
@@ -605,17 +624,22 @@ def main() -> None:
                 "lokasi_rak",
                 "stok_tersedia",
                 "stok_minimum",
-                "avg_daily_sales",
+                "qty_terjual_30d",
+                "sales_velocity",
+                "days_of_supply",
                 "est_hari_habis",
                 "prioritas_restock",
                 "prob_tinggi",
+                "prob_sedang",
+                "prob_rendah",
                 "usulan_stok_minimum",
                 "selisih_rekomendasi_min",
             ]
             available_cols = [c for c in table_cols if c in df_pred_sorted.columns]
             df_table = df_pred_sorted[available_cols].copy()
-            df_table["avg_daily_sales"] = df_table["avg_daily_sales"].round(3)
-            df_table["est_hari_habis"] = df_table["est_hari_habis"].round(1)
+            for col, dec in [("sales_velocity", 2), ("days_of_supply", 1), ("est_hari_habis", 1)]:
+                if col in df_table.columns:
+                    df_table[col] = df_table[col].round(dec)
 
             st.dataframe(df_table, use_container_width=True, hide_index=True)
 
@@ -630,11 +654,10 @@ def main() -> None:
                 )
             with dl2:
                 json_payload = json.dumps(
-                    {
-                        "total": len(df_table),
-                        "results": df_table.to_dict(orient="records"),
-                    },
+                    build_web_integration_payload(df_pred_sorted),
                     indent=2,
+                    ensure_ascii=False,
+                    allow_nan=False,
                 )
                 st.download_button(
                     label="⬇️ Unduh Payload Integrasi Web (JSON)",
