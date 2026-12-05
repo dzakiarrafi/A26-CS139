@@ -550,13 +550,18 @@ def main() -> None:
                     title="Persentase Transaksi DP per Kategori (%)",
                     labels={"DP": "Persentase DP (%)", "kategori": "Kategori"},
                 )
-                fig_dp.update_traces(marker_color="#9467bd")
+                fig_dp.update_traces(marker_color="#9467bd", texttemplate="%{x:.1f}%")
                 fig_dp.update_layout(height=380, margin=dict(l=10, r=10, t=40, b=10))
                 st.plotly_chart(fig_dp, use_container_width=True)
 
             st.markdown("**Ringkasan Jumlah Transaksi per Kategori & Status Pembayaran:**")
             st.dataframe(
-                pd.crosstab(df_filtered["kategori"], df_filtered["status_pembayaran"], margins=True),
+                pd.crosstab(
+                    df_filtered["kategori"],
+                    df_filtered["status_pembayaran"],
+                    margins=True,
+                    margins_name="Total",
+                ),
                 use_container_width=True,
             )
 
