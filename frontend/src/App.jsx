@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import AdminLayout from './layouts/AdminLayout';
 import PlaceholderPage from './pages/PlaceholderPage';
 import ProductsPage from './pages/ProductsPage';
+import SalesPage from './pages/SalesPage';
 import StockPage from './pages/StockPage';
 
 export default function App() {
@@ -22,15 +23,7 @@ export default function App() {
           />
           <Route path="products" element={<ProductsPage />} />
           <Route path="stock" element={<StockPage />} />
-          <Route
-            path="sales"
-            element={(
-              <PlaceholderPage
-                title="Penjualan"
-                description="Halaman pencatatan transaksi penjualan & cicilan DP (A26-29 — Fatur)."
-              />
-            )}
-          />
+          <Route path="sales" element={<SalesPage />} />
           <Route
             path="analytics"
             element={(

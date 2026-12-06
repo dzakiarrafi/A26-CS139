@@ -17,8 +17,11 @@ export const PRODUCT_CATEGORY_QUERY_VALUES = [
 
 export const PRODUCT_UNITS = ['Unit', 'Roll', 'Set', 'Pcs', 'Pasang'];
 export const STOCK_STATUSES = ['Tersedia', 'Menipis', 'Habis'];
+export const PAYMENT_METHODS = ['Tunai', 'Transfer Mandiri', 'Tidak Tercatat'];
+export const PAYMENT_STATUSES = ['Lunas', 'DP', 'Belum Bayar'];
 
 const PRODUCT_ID_PATTERN = /^PRD-\d{3,}$/;
+const TRANSACTION_ID_PATTERN = /^TRX-[A-Za-z0-9-]+$/;
 const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 export const productParamSchema = Joi.object({
@@ -132,5 +135,34 @@ export const createTransactionSchema = Joi.object({
     return helpers.message('"uang_masuk" wajib diisi untuk pembayaran DP atau Belum Bayar');
   }
   return value;
+});
+
+export const transactionParamSchema = Joi.object({
+  transaction_id: Joi.string().trim().pattern(TRANSACTION_ID_PATTERN).required().messages({
+    'string.pattern.base': '"transaction_id" harus berformat seperti TRX-20261127-0001',
+  }),
+});
+
+export const transactionQuerySchema = Joi.object({
+  search: Joi.string().trim().max(100).allow('').optional(),
+  product_id: Joi.string().trim().pattern(PRODUCT_ID_PATTERN).optional(),
+  metode_bayar: Joi.string().valid(...PAYMENT_METHODS).optional(),
+  status_pembayaran: Joi.string().valid(...PAYMENT_STATUSES).optional(),
+  start_date: Joi.string().pattern(ISO_DATE_PATTERN).optional(),
+  end_date: Joi.string().pattern(ISO_DATE_PATTERN).optional(),
+  page: Joi.number().integer().min(1).default(1),
+  limit: Joi.number().integer().min(1).max(100).default(20),
+}).custom((value, helpers) => {
+  if (value.start_date && value.end_date && value.end_date < value.start_date) {
+    return helpers.message('"end_date" tidak boleh lebih awal dari "start_date"');
+  }
+  return value;
+});
+
+export const createPaymentSchema = Joi.object({
+  jumlah_bayar: Joi.number().min(1).required(),
+  metode_bayar: Joi.string().valid('Tunai', 'Transfer Mandiri').required(),
+  tanggal_bayar: Joi.string().pattern(ISO_DATE_PATTERN).optional(),
+  notes: Joi.string().trim().max(500).allow('', null).optional(),
 });
 
