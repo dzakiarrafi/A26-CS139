@@ -22,9 +22,9 @@ import {
 } from '../services/transactionsApi';
 
 const STATUS_BADGE_CLASS = {
-  Lunas: 'bg-motif-green text-forest',
-  DP: 'bg-amber-100 text-amber-800',
-  'Belum Bayar': 'bg-red-100 text-red-700',
+  Lunas: 'text-green-700 border-green-300',
+  DP: 'text-amber-700 border-amber-300',
+  'Belum Bayar': 'text-red-600 border-red-200',
 };
 
 export default function SalesPage() {
@@ -202,28 +202,34 @@ export default function SalesPage() {
               ))}
             </select>
 
-            <input
-              type="date"
-              value={startDate}
-              onChange={(e) => {
-                setStartDate(e.target.value);
-                setPage(1);
-              }}
-              style={{ paddingLeft: '14px', width: '150px' }}
-              className="border border-line bg-white pr-3 text-forest"
-              aria-label="Tanggal mulai"
-            />
-            <input
-              type="date"
-              value={endDate}
-              onChange={(e) => {
-                setEndDate(e.target.value);
-                setPage(1);
-              }}
-              style={{ paddingLeft: '14px', width: '150px' }}
-              className="border border-line bg-white pr-3 text-forest"
-              aria-label="Tanggal akhir"
-            />
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-medium text-muted whitespace-nowrap">Periode</span>
+              <input
+                type="date"
+                value={startDate}
+                onChange={(e) => {
+                  setStartDate(e.target.value);
+                  setPage(1);
+                }}
+                style={{ paddingLeft: '12px', width: '144px' }}
+                className="border border-line bg-white pr-2.5 text-forest"
+                aria-label="Tanggal mulai"
+                title="Tanggal mulai"
+              />
+              <span className="text-xs text-muted">–</span>
+              <input
+                type="date"
+                value={endDate}
+                onChange={(e) => {
+                  setEndDate(e.target.value);
+                  setPage(1);
+                }}
+                style={{ paddingLeft: '12px', width: '144px' }}
+                className="border border-line bg-white pr-2.5 text-forest"
+                aria-label="Tanggal akhir"
+                title="Tanggal akhir"
+              />
+            </div>
           </div>
         </div>
 
@@ -265,7 +271,7 @@ export default function SalesPage() {
                 {transactions.map((trx) => {
                   const prod = productMap[trx.product_id];
                   const totalHarga = Number(trx.harga_satuan) * Number(trx.qty_terjual);
-                  const badgeClass = STATUS_BADGE_CLASS[trx.status_pembayaran] || 'bg-soft-green text-forest';
+                  const badgeClass = STATUS_BADGE_CLASS[trx.status_pembayaran] || 'text-muted border-line';
                   const canPay = trx.status_pembayaran === 'DP' || trx.status_pembayaran === 'Belum Bayar';
 
                   return (
@@ -275,7 +281,7 @@ export default function SalesPage() {
                         <p className="text-xs text-muted mt-0.5">{trx.tanggal}</p>
                       </td>
                       <td>
-                        <div className="flex items-center">
+                        <div className="flex items-center gap-3">
                           <ProductPhoto
                             product={{
                               product_id: trx.product_id,
@@ -290,6 +296,7 @@ export default function SalesPage() {
                             <p className="text-xs text-muted truncate">
                               {trx.product_id}
                               {trx.customer_name ? ` · ${trx.customer_name}` : ''}
+                              {trx.customer_whatsapp ? ` (${trx.customer_whatsapp})` : ''}
                               {trx.due_date ? ` · Tempo ${trx.due_date}` : ''}
                             </p>
                           </div>
@@ -303,7 +310,8 @@ export default function SalesPage() {
                       </td>
                       <td>
                         <div className="flex items-center gap-2">
-                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${badgeClass}`}>
+                          <span className={`inline-flex items-center gap-1.5 whitespace-nowrap px-2.5 py-0.5 rounded-full bg-white text-xs border ${badgeClass}`}>
+                            <span className="size-1.5 bg-current rounded-full" />
                             {trx.status_pembayaran}
                           </span>
                           <span className="text-xs text-muted">{trx.metode_bayar}</span>

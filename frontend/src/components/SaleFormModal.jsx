@@ -8,7 +8,7 @@ import {
   createTransaction,
 } from '../services/transactionsApi';
 
-const todayISO = () => new Date().toISOString().slice(0, 10);
+const todayISO = () => new Date().toLocaleDateString('sv-SE');
 
 export default function SaleFormModal({ open, products, onClose, onSaved }) {
   const [productId, setProductId] = useState('');
@@ -296,7 +296,7 @@ export default function SaleFormModal({ open, products, onClose, onSaved }) {
           </div>
         )}
 
-        <div className="flex items-center justify-end gap-3 pt-2">
+        <div className="dialog-actions">
           <button
             type="button"
             onClick={onClose}

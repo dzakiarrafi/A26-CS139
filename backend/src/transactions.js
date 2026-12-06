@@ -274,8 +274,20 @@ export function createPaymentHandler(database = pool) {
       }
 
       const totalHarga = Number(trx.harga_satuan) * Number(trx.qty_terjual);
+      const sudahDibayar = Number(trx.uang_masuk);
+      const sisaSebelum = Math.max(0, totalHarga - sudahDibayar);
       const jumlahBayar = Number(payment.jumlah_bayar);
-      const totalDibayar = Math.min(totalHarga, Number(trx.uang_masuk) + jumlahBayar);
+
+      if (jumlahBayar > sisaSebelum) {
+        await client.query('ROLLBACK');
+        return fail(
+          res,
+          400,
+          `Nominal pembayaran (${jumlahBayar}) melebihi sisa tagihan (${sisaSebelum}).`,
+        );
+      }
+
+      const totalDibayar = sudahDibayar + jumlahBayar;
       const sisaTagihan = Math.max(0, totalHarga - totalDibayar);
       const newStatus = sisaTagihan === 0 ? 'Lunas' : 'DP';
 
