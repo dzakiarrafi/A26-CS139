@@ -1,6 +1,8 @@
 # Dasbor Analitik & Prediksi Restock (Streamlit) — Silungkang Musik
 
-Folder `ml-restock/dashboard/` berisi implementasi **dasbor visualisasi bisnis interaktif dan prediksi prioritas *restock* berbasis Streamlit** sesuai kamus data pada [`ml-restock/README.md`](../README.md) (porsi Streamlit untuk `A26-17` & `A26-39`, siap deploy ke Streamlit Community Cloud pada `A26-56`). Integrasi ke halaman admin web (`/api/v1/analytics/*`) mengacu pada [`docs-qa/api-contract.md`](../../docs-qa/api-contract.md#7-endpoint-4-apiv1analytics).
+**Live Dashboard:** https://silungkang-musik-dashboard.streamlit.app/
+
+Folder `ml-restock/dashboard/` berisi implementasi **dasbor visualisasi bisnis interaktif dan prediksi prioritas *restock* berbasis Streamlit** sesuai kamus data pada [`ml-restock/README.md`](../README.md) (porsi Streamlit untuk `A26-17` & `A26-39`, ter-deploy di Streamlit Community Cloud pada `A26-56`). Integrasi ke halaman admin web (`/api/v1/analytics/*`) mengacu pada [`docs-qa/api-contract.md`](../../docs-qa/api-contract.md#7-endpoint-4-apiv1analytics).
 
 ## Struktur Folder
 
@@ -20,8 +22,10 @@ streamlit run app.py
 
 ## Deployment ke Streamlit Community Cloud (`A26-56`)
 
-1. Pilih repository GitHub proyek ini.
-2. Atur **Main file path** ke: `ml-restock/dashboard/app.py`.
+- **URL Produksi:** https://silungkang-musik-dashboard.streamlit.app/
+
+1. Pilih repository GitHub proyek ini (`branch: dev`).
+2. Atur **Main file path** ke: `ml-restock/dashboard/app.py` (dengan **Python `3.13`**).
 3. Pastikan file `ml-restock/dashboard/requirements.txt` terdeteksi oleh Streamlit Cloud.
 4. Tambahkan `ML_API_KEY` (dan opsional `ML_API_URL`) di **App Settings → Secrets** agar dasbor otomatis menggunakan **FastAPI Produksi** (`https://api-ml.dzakilabs.my.id`, lengkap dengan cache 5 menit dan *fallback* otomatis ke model lokal bila API tidak tersedia), tanpa menampilkan input kredensial di antarmuka pengguna:
    ```toml
