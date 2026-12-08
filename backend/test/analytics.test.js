@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import ExcelJS from 'exceljs';
 import {
   buildSkuMlFeatures,
+  exportRestockReportHandler,
   getAnalyticsSummaryHandler,
   getRestockPrioritiesHandler,
   importCsvHandler,
@@ -330,4 +332,74 @@ test('getRestockPrioritiesHandler menandai fallback parsial bila ada SKU yang hi
   assert.equal(res.body.meta.is_fallback, true);
   assert.equal(res.body.meta.model_source, 'FastAPI ML (Fallback Parsial)');
   assert.equal(res.body.data.length, 2);
+});
+
+test('exportRestockReportHandler menghasilkan workbook .xlsx terformat valid', async () => {
+  const mockDb = {
+    async query(sql) {
+      if (sql.includes('FROM products') && !sql.includes('JOIN')) {
+        return {
+          rows: [
+            {
+              product_id: 'PRD-002',
+              nama_produk_standar: 'Speaker Aktif Baretone 15 Inch',
+              kategori: 'Speaker',
+              lokasi_rak: 'Rak-A2',
+              harga_jual_standar: 2450000,
+              stok_tersedia: 3,
+              stok_minimum: 2,
+            },
+          ],
+        };
+      }
+      return { rows: [] };
+    },
+  };
+
+  const mockMlFetcher = async () => new Map([
+    [
+      'PRD-002',
+      {
+        prioritas_restock: 'Tinggi',
+        probabilitas: { Tinggi: 99.9, Sedang: 0.1, Rendah: 0 },
+      },
+    ],
+  ]);
+
+  const headers = {};
+  const res = {
+    statusCode: 200,
+    payload: null,
+    setHeader(key, val) {
+      headers[key] = val;
+    },
+    status(code) {
+      this.statusCode = code;
+      return this;
+    },
+    send(data) {
+      this.payload = data;
+      return this;
+    },
+  };
+
+  await exportRestockReportHandler(mockDb, mockMlFetcher)(
+    { query: { sort_by: 'days_of_supply', order: 'asc' } },
+    res,
+    (err) => {
+      throw err;
+    },
+  );
+
+  assert.equal(res.statusCode, 200);
+  assert.match(headers['Content-Type'], /spreadsheetml\.sheet/);
+  assert.match(headers['Content-Disposition'], /laporan_restock_silungkang_.*\.xlsx/);
+  assert.ok(Buffer.isBuffer(res.payload));
+
+  const workbook = new ExcelJS.Workbook();
+  await workbook.xlsx.load(res.payload);
+  const sheet = workbook.getWorksheet('Prioritas Restock');
+  assert.ok(sheet);
+  assert.equal(sheet.getCell('B7').value, 'PRD-002');
+  assert.equal(sheet.getCell('M7').value, 'Tinggi');
 });

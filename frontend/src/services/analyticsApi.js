@@ -30,6 +30,28 @@ export async function getRestockPriorities(params = {}) {
   return data;
 }
 
+export async function downloadRestockReport(params = {}) {
+  const response = await api.get('/analytics/restock-priorities/export', {
+    params: cleanQuery(params),
+    responseType: 'blob',
+  });
+  const disposition = response.headers['content-disposition'] || '';
+  const match = disposition.match(/filename="?([^"]+)"?/i);
+  const filename = match?.[1] || `laporan_restock_silungkang_${new Date().toLocaleDateString('sv-SE')}.xlsx`;
+
+  const blob = new Blob([response.data], {
+    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
 export async function importTransactionsCsv(file) {
   const formData = new FormData();
   formData.append('file', file);

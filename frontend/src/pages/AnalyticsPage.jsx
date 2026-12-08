@@ -21,6 +21,7 @@ import Toast from '../components/Toast';
 import {
   RESTOCK_PRIORITIES,
   RESTOCK_SORT_OPTIONS,
+  downloadRestockReport,
   getAnalyticsSummary,
   getRestockPriorities,
 } from '../services/analyticsApi';
@@ -53,14 +54,6 @@ function toLocalIsoDate(date) {
   return date.toLocaleDateString('sv-SE');
 }
 
-function escapeCsvCell(value) {
-  const str = value === null || value === undefined ? '' : String(value);
-  if (/[",\r\n]/.test(str)) {
-    return `"${str.replaceAll('"', '""')}"`;
-  }
-  return str;
-}
-
 export default function AnalyticsPage({ section = 'sales' }) {
   const navigate = useNavigate();
   const summaryVersion = useRef(0);
@@ -88,6 +81,7 @@ export default function AnalyticsPage({ section = 'sales' }) {
   });
   const [restockLoading, setRestockLoading] = useState(true);
   const [restockError, setRestockError] = useState('');
+  const [exporting, setExporting] = useState(false);
 
   const [importModalOpen, setImportModalOpen] = useState(false);
   const [toast, setToast] = useState(null);
@@ -183,54 +177,22 @@ export default function AnalyticsPage({ section = 'sales' }) {
     setPrioritas('');
   };
 
-  const handleDownloadRestockCsv = () => {
-    if (restockItems.length === 0) return;
-    const headers = [
-      'product_id',
-      'nama_produk_standar',
-      'kategori',
-      'lokasi_rak',
-      'stok_tersedia',
-      'stok_minimum',
-      'qty_terjual_30d',
-      'sales_velocity',
-      'days_of_supply',
-      'rasio_stok_minimum',
-      'prioritas_restock',
-      'prob_tinggi',
-      'prob_sedang',
-      'prob_rendah',
-      'usulan_stok_minimum',
-    ];
-    const lines = [
-      headers.join(','),
-      ...restockItems.map((item) => [
-        item.product_id,
-        item.nama_produk_standar,
-        item.kategori,
-        item.lokasi_rak || '',
-        item.stok_tersedia,
-        item.stok_minimum,
-        item.qty_terjual_30d,
-        item.sales_velocity,
-        item.days_of_supply,
-        item.rasio_stok_minimum,
-        item.prioritas_restock,
-        item.probabilitas?.Tinggi ?? 0,
-        item.probabilitas?.Sedang ?? 0,
-        item.probabilitas?.Rendah ?? 0,
-        item.usulan_stok_minimum,
-      ].map(escapeCsvCell).join(',')),
-    ];
-    const blob = new Blob([`\uFEFF${lines.join('\r\n')}`], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'rekomendasi_restock_silungkang.csv';
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
+  const handleDownloadRestockReport = async () => {
+    if (exporting || restockItems.length === 0) return;
+    setExporting(true);
+    try {
+      await downloadRestockReport({
+        kategori,
+        prioritas,
+        sort_by: sortBy,
+        order,
+      });
+      showToast('success', 'Laporan Excel (.xlsx) berhasil diunduh.');
+    } catch (err) {
+      showToast('error', extractErrorMessage(err, 'Gagal mengunduh laporan Excel'));
+    } finally {
+      setExporting(false);
+    }
   };
 
   const handleImported = (res) => {
@@ -605,13 +567,15 @@ export default function AnalyticsPage({ section = 'sales' }) {
 
                 <button
                   type="button"
-                  onClick={handleDownloadRestockCsv}
-                  disabled={restockLoading || restockItems.length === 0}
+                  onClick={handleDownloadRestockReport}
+                  disabled={restockLoading || exporting || restockItems.length === 0}
                   className="h-[44px] inline-flex items-center gap-1.5 px-3 rounded-[10px] border border-line bg-white text-xs font-medium text-forest hover:bg-motif-green/60 disabled:opacity-50 cursor-pointer"
-                  title="Unduh tabel rekomendasi prioritas restock ke CSV"
+                  title="Unduh laporan prioritas restock terformat (.xlsx)"
                 >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>Unduh CSV</span>
+                  {exporting
+                    ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    : <Download className="w-3.5 h-3.5" />}
+                  <span>Unduh Laporan</span>
                 </button>
               </div>
             </div>
