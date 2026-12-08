@@ -268,6 +268,26 @@ export function MonthlyTrendChart({ data = [] }) {
               );
             })}
 
+            {points.length === 1 && !activePoint && (
+              <g pointerEvents="none">
+                <circle
+                  cx={points[0].x}
+                  cy={points[0].y}
+                  r="9"
+                  fill={accentColor}
+                  fillOpacity="0.14"
+                />
+                <circle
+                  cx={points[0].x}
+                  cy={points[0].y}
+                  r="5"
+                  fill="#ffffff"
+                  stroke={accentColor}
+                  strokeWidth="2.8"
+                />
+              </g>
+            )}
+
             {activePoint && (
               <g pointerEvents="none">
                 <circle
@@ -306,9 +326,21 @@ export function MonthlyTrendChart({ data = [] }) {
             )}
 
             {points.map((pt, i) => {
-              const bandWidth = points.length === 1
-                ? plotW
-                : plotW / Math.max(1, points.length - 1);
+              if (points.length === 1) {
+                return (
+                  <rect
+                    key={`hover-${pt.item.bulan}`}
+                    x={pad.left}
+                    y={pad.top}
+                    width={plotW}
+                    height={plotH}
+                    fill="transparent"
+                    className="cursor-pointer"
+                    onMouseEnter={() => setHoveredIdx(pt.idx)}
+                  />
+                );
+              }
+              const bandWidth = plotW / Math.max(1, points.length - 1);
               const rectX = i === 0 ? pad.left : pt.x - (bandWidth / 2);
               const rectW = i === 0 || i === points.length - 1 ? bandWidth / 2 : bandWidth;
               return (
@@ -480,8 +512,8 @@ export function PaymentBreakdownCard({ breakdown }) {
       </div>
 
       <div className="space-y-4">
-        <div className="rounded-2xl bg-white border border-line p-4 flex flex-col sm:flex-row items-center gap-4">
-          <div className="relative w-32 h-32 shrink-0 flex items-center justify-center">
+        <div className="rounded-2xl bg-white border border-line p-4 flex flex-col sm:flex-row items-center gap-3">
+          <div className="relative w-28 h-28 shrink-0 flex items-center justify-center">
             <svg viewBox="0 0 112 112" className="w-full h-full -rotate-90" aria-hidden="true">
               <circle
                 cx="56"
@@ -525,7 +557,7 @@ export function PaymentBreakdownCard({ breakdown }) {
             </div>
           </div>
 
-          <div className="flex-1 w-full space-y-1.5">
+          <div className="flex-1 min-w-0 w-full space-y-1.5">
             {metodeList.length === 0 ? (
               <p className="text-xs text-muted">Belum ada data metode bayar</p>
             ) : (
@@ -536,7 +568,7 @@ export function PaymentBreakdownCard({ breakdown }) {
                     key={item.metode}
                     onMouseEnter={() => setHoveredMethod(item.metode)}
                     onMouseLeave={() => setHoveredMethod(null)}
-                    className={`flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-xs transition-colors cursor-pointer ${
+                    className={`flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg text-xs transition-colors cursor-pointer ${
                       isSelected ? 'bg-soft-green' : ''
                     }`}
                   >
@@ -547,7 +579,7 @@ export function PaymentBreakdownCard({ breakdown }) {
                       />
                       <span className="text-forest font-medium truncate">{item.metode}</span>
                     </div>
-                    <span className="text-muted tabular-nums whitespace-nowrap">
+                    <span className="text-muted tabular-nums whitespace-nowrap shrink-0">
                       <strong className="text-forest">{item.persentase}%</strong> ({item.jumlah_transaksi.toLocaleString('id-ID')})
                     </span>
                   </div>

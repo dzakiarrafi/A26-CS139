@@ -23,6 +23,27 @@ const REQUIRED_CSV_HEADERS = [
   'status_pembayaran',
 ];
 const PRIORITY_ORDER = { Tinggi: 0, Sedang: 1, Rendah: 2 };
+const ML_CACHE_TTL_MS = 3 * 60 * 1000;
+
+let restockCache = {
+  expiresAt: 0,
+  items: null,
+};
+
+export function invalidateAnalyticsCache() {
+  restockCache = { expiresAt: 0, items: null };
+}
+
+function matchesCategory(productCategory, filterCategory) {
+  if (!filterCategory) return true;
+  if (filterCategory === 'Audio') {
+    return productCategory === 'Speaker' || productCategory === 'Kabel & Konektor';
+  }
+  if (filterCategory === 'Aksesoris') {
+    return productCategory === 'Aksesoris & Part';
+  }
+  return productCategory === filterCategory;
+}
 
 const uploadCsv = multer({
   storage: multer.memoryStorage(),
@@ -91,8 +112,10 @@ export function buildSkuMlFeatures(products, weeklyRows) {
     weekRange = buildWeekRange(effectiveWeeks[0], effectiveWeeks[effectiveWeeks.length - 1]);
   }
 
+  const effectiveWeekSet = new Set(effectiveWeeks);
   const weeklyMap = new Map();
   weeklyRows.forEach((row) => {
+    if (!effectiveWeekSet.has(row.minggu)) return;
     weeklyMap.set(`${row.product_id}::${row.minggu}`, {
       qty: Number(row.qty_mingguan || 0),
       freq: Number(row.frekuensi_mingguan || 0),
@@ -159,13 +182,14 @@ export function buildSkuMlFeatures(products, weeklyRows) {
 }
 
 function classifyRuleFallback(sku) {
+  const sisaEst = sku.stok_tersedia - sku.qty_terjual_7d;
   let prioritas = 'Rendah';
   let probabilitas = { Tinggi: 10.0, Sedang: 20.0, Rendah: 70.0 };
 
-  if (sku.stok_tersedia <= sku.stok_minimum || sku.days_of_supply <= 7) {
+  if (sisaEst <= sku.stok_minimum || sku.days_of_supply <= 7) {
     prioritas = 'Tinggi';
     probabilitas = { Tinggi: 85.0, Sedang: 10.0, Rendah: 5.0 };
-  } else if (sku.stok_tersedia <= sku.stok_minimum * 1.5 || sku.days_of_supply <= 14) {
+  } else if (sisaEst <= sku.stok_minimum * 1.5 || sku.days_of_supply <= 14) {
     prioritas = 'Sedang';
     probabilitas = { Tinggi: 20.0, Sedang: 65.0, Rendah: 15.0 };
   }
@@ -423,65 +447,95 @@ export function getRestockPrioritiesHandler(database = pool, mlFetcher = fetchMl
       order = 'asc',
     } = req.query;
 
-    const prodConditions = ['is_archived = FALSE'];
-    const prodParams = [];
-    appendCategoryCondition(kategori, 'kategori', prodConditions, prodParams);
-
-    const { rows: products } = await database.query(
-      `SELECT
-        product_id, nama_produk_standar, kategori, satuan, lokasi_rak,
-        image_url, harga_jual_standar, stok_tersedia, stok_minimum
-      FROM products
-      WHERE ${prodConditions.join(' AND ')}
-      ORDER BY product_id ASC`,
-      prodParams,
-    );
-
-    if (products.length === 0) {
-      return ok(res, 'Rekomendasi prioritas restock berhasil diambil', [], {
-        is_fallback: false,
-        model_source: 'FastAPI ML',
-        total: 0,
-        summary: { tinggi: 0, sedang: 0, rendah: 0 },
-      });
-    }
-
-    const { rows: weeklyRows } = await database.query(
-      `SELECT
-        t.product_id,
-        TO_CHAR(DATE_TRUNC('week', t.tanggal)::date, 'YYYY-MM-DD') AS minggu,
-        SUM(t.qty_terjual)::float AS qty_mingguan,
-        COUNT(DISTINCT t.transaction_id)::int AS frekuensi_mingguan
-      FROM transactions t
-      JOIN products p ON p.product_id = t.product_id
-      WHERE p.is_archived = FALSE
-      GROUP BY t.product_id, DATE_TRUNC('week', t.tanggal)::date`,
-    );
-
-    const skuFeatures = buildSkuMlFeatures(products, weeklyRows);
-    let predictionMap = new Map();
+    const canUseCache = database === pool && mlFetcher === fetchMlPredictions;
+    let baseItems = null;
     let isFallback = false;
     let modelSource = 'FastAPI ML';
     let fallbackReason = null;
 
-    try {
-      predictionMap = await mlFetcher(skuFeatures.map((sku) => sku.mlPayload));
-    } catch (error) {
-      isFallback = true;
-      modelSource = 'Rule-based fallback';
-      fallbackReason = error.message;
+    if (canUseCache && restockCache.items && Date.now() < restockCache.expiresAt) {
+      baseItems = restockCache.items;
+    } else {
+      const prodConditions = ['is_archived = FALSE'];
+      const prodParams = [];
+      if (!canUseCache) {
+        appendCategoryCondition(kategori, 'kategori', prodConditions, prodParams);
+      }
+
+      const { rows: products } = await database.query(
+        `SELECT
+          product_id, nama_produk_standar, kategori, satuan, lokasi_rak,
+          image_url, harga_jual_standar, stok_tersedia, stok_minimum
+        FROM products
+        WHERE ${prodConditions.join(' AND ')}
+        ORDER BY product_id ASC`,
+        prodParams,
+      );
+
+      if (products.length === 0) {
+        return ok(res, 'Rekomendasi prioritas restock berhasil diambil', [], {
+          is_fallback: false,
+          model_source: 'FastAPI ML',
+          total: 0,
+          summary: { tinggi: 0, sedang: 0, rendah: 0 },
+        });
+      }
+
+      const { rows: weeklyRows } = await database.query(
+        `SELECT
+          t.product_id,
+          TO_CHAR(DATE_TRUNC('week', t.tanggal)::date, 'YYYY-MM-DD') AS minggu,
+          SUM(t.qty_terjual)::float AS qty_mingguan,
+          COUNT(DISTINCT t.transaction_id)::int AS frekuensi_mingguan
+        FROM transactions t
+        JOIN products p ON p.product_id = t.product_id
+        WHERE p.is_archived = FALSE
+        GROUP BY t.product_id, DATE_TRUNC('week', t.tanggal)::date`,
+      );
+
+      const skuFeatures = buildSkuMlFeatures(products, weeklyRows);
+      let predictionMap = new Map();
+
+      try {
+        predictionMap = await mlFetcher(skuFeatures.map((sku) => sku.mlPayload));
+        if (predictionMap.size === 0) {
+          isFallback = true;
+          modelSource = 'Rule-based fallback';
+          fallbackReason = 'ML API mengembalikan hasil kosong';
+        } else if (predictionMap.size < skuFeatures.length) {
+          const missingCount = skuFeatures.length - predictionMap.size;
+          isFallback = true;
+          modelSource = 'FastAPI ML (Fallback Parsial)';
+          fallbackReason = `${missingCount} SKU tidak memiliki hasil ML dan memakai fallback lokal`;
+        }
+      } catch (error) {
+        isFallback = true;
+        modelSource = 'Rule-based fallback';
+        fallbackReason = error.message;
+      }
+
+      baseItems = skuFeatures.map((sku) => {
+        const mlResult = predictionMap.get(sku.product_id);
+        const pred = mlResult || classifyRuleFallback(sku);
+        const { mlPayload, ...publicFields } = sku;
+        void mlPayload;
+        return {
+          ...publicFields,
+          ...pred,
+        };
+      });
+
+      if (canUseCache && !isFallback) {
+        restockCache = {
+          expiresAt: Date.now() + ML_CACHE_TTL_MS,
+          items: baseItems,
+        };
+      }
     }
 
-    const enriched = skuFeatures.map((sku) => {
-      const mlResult = predictionMap.get(sku.product_id);
-      const pred = mlResult || classifyRuleFallback(sku);
-      const { mlPayload, ...publicFields } = sku;
-      void mlPayload;
-      return {
-        ...publicFields,
-        ...pred,
-      };
-    });
+    const enriched = canUseCache
+      ? baseItems.filter((item) => matchesCategory(item.kategori, kategori))
+      : baseItems;
 
     const summary = {
       tinggi: enriched.filter((item) => item.prioritas_restock === 'Tinggi').length,
@@ -632,6 +686,7 @@ export function importCsvHandler(database = pool) {
       }
 
       await client.query('COMMIT');
+      if (insertedRows > 0) invalidateAnalyticsCache();
     } catch (error) {
       await client.query('ROLLBACK');
       throw error;

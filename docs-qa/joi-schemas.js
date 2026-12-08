@@ -29,7 +29,7 @@ export const PAYMENT_STATUSES = ['Lunas', 'DP', 'Belum Bayar'];
 export const RESTOCK_PRIORITIES = ['Tinggi', 'Sedang', 'Rendah'];
 
 const PRODUCT_ID_PATTERN = /^PRD-\d{3,}$/;
-const TRANSACTION_ID_PATTERN = /^TRX-[A-Za-z0-9-]+$/;
+const TRANSACTION_ID_PATTERN = /^[A-Za-z0-9_-]{3,40}$/;
 const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
@@ -221,7 +221,7 @@ export const analyticsSummaryQuerySchema = Joi.object({
 
 export const restockPriorityQuerySchema = Joi.object({
   prioritas: Joi.string().valid(...RESTOCK_PRIORITIES).optional(),
-  kategori: Joi.string().valid(...PRODUCT_CATEGORIES).optional(),
+  kategori: Joi.string().valid(...PRODUCT_CATEGORY_QUERY_VALUES).optional(),
   sort_by: Joi.string()
     .valid('days_of_supply', 'stok_tersedia', 'sales_velocity')
     .default('days_of_supply'),
@@ -238,4 +238,5 @@ export const csvTransactionRowSchema = Joi.object({
   uang_keluar: Joi.number().min(0).required(),
   metode_bayar: Joi.string().valid(...PAYMENT_METHODS).required(),
   status_pembayaran: Joi.string().valid(...PAYMENT_STATUSES).required(),
+  sumber_data: Joi.string().trim().max(50).default('Upload_CSV'),
 });

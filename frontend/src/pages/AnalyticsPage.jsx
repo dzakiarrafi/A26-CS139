@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
   ArrowUpDown,
+  Download,
   Loader2,
   RefreshCw,
   RotateCcw,
@@ -52,11 +53,20 @@ function toLocalIsoDate(date) {
   return date.toLocaleDateString('sv-SE');
 }
 
+function escapeCsvCell(value) {
+  const str = value === null || value === undefined ? '' : String(value);
+  if (/[",\r\n]/.test(str)) {
+    return `"${str.replaceAll('"', '""')}"`;
+  }
+  return str;
+}
+
 export default function AnalyticsPage({ section = 'sales' }) {
   const navigate = useNavigate();
   const summaryVersion = useRef(0);
   const restockVersion = useRef(0);
 
+  const [activePreset, setActivePreset] = useState('all');
   const [kategori, setKategori] = useState('');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
@@ -144,18 +154,20 @@ export default function AnalyticsPage({ section = 'sales' }) {
     fetchRestock();
   }, [fetchRestock]);
 
-  const applyPreset = (months) => {
-    if (months === 'all') {
+  const applyPreset = (presetKey) => {
+    setActivePreset(presetKey);
+    if (presetKey === 'all') {
       setStartDate('');
       setEndDate('');
       return;
     }
-    if (months === 'year') {
+    if (presetKey === 'year') {
       const now = new Date();
       setStartDate(`${now.getFullYear()}-01-01`);
       setEndDate(`${now.getFullYear()}-12-31`);
       return;
     }
+    const months = presetKey === '3m' ? 3 : 6;
     const end = new Date();
     const start = new Date();
     start.setMonth(start.getMonth() - months);
@@ -164,10 +176,61 @@ export default function AnalyticsPage({ section = 'sales' }) {
   };
 
   const handleResetFilters = () => {
+    setActivePreset('all');
     setKategori('');
     setStartDate('');
     setEndDate('');
     setPrioritas('');
+  };
+
+  const handleDownloadRestockCsv = () => {
+    if (restockItems.length === 0) return;
+    const headers = [
+      'product_id',
+      'nama_produk_standar',
+      'kategori',
+      'lokasi_rak',
+      'stok_tersedia',
+      'stok_minimum',
+      'qty_terjual_30d',
+      'sales_velocity',
+      'days_of_supply',
+      'rasio_stok_minimum',
+      'prioritas_restock',
+      'prob_tinggi',
+      'prob_sedang',
+      'prob_rendah',
+      'usulan_stok_minimum',
+    ];
+    const lines = [
+      headers.join(','),
+      ...restockItems.map((item) => [
+        item.product_id,
+        item.nama_produk_standar,
+        item.kategori,
+        item.lokasi_rak || '',
+        item.stok_tersedia,
+        item.stok_minimum,
+        item.qty_terjual_30d,
+        item.sales_velocity,
+        item.days_of_supply,
+        item.rasio_stok_minimum,
+        item.prioritas_restock,
+        item.probabilitas?.Tinggi ?? 0,
+        item.probabilitas?.Sedang ?? 0,
+        item.probabilitas?.Rendah ?? 0,
+        item.usulan_stok_minimum,
+      ].map(escapeCsvCell).join(',')),
+    ];
+    const blob = new Blob([`\uFEFF${lines.join('\r\n')}`], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'rekomendasi_restock_silungkang.csv';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
   };
 
   const handleImported = (res) => {
@@ -290,7 +353,7 @@ export default function AnalyticsPage({ section = 'sales' }) {
                 type="button"
                 onClick={() => applyPreset('all')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
-                  !startDate && !endDate
+                  activePreset === 'all'
                     ? 'bg-forest text-white border-forest'
                     : 'bg-white text-forest border-line hover:bg-motif-green/60'
                 }`}
@@ -299,22 +362,34 @@ export default function AnalyticsPage({ section = 'sales' }) {
               </button>
               <button
                 type="button"
-                onClick={() => applyPreset(3)}
-                className="px-3 py-1.5 rounded-lg text-xs font-medium border bg-white text-forest border-line hover:bg-motif-green/60 transition-colors cursor-pointer"
+                onClick={() => applyPreset('3m')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
+                  activePreset === '3m'
+                    ? 'bg-forest text-white border-forest'
+                    : 'bg-white text-forest border-line hover:bg-motif-green/60'
+                }`}
               >
                 3 Bulan
               </button>
               <button
                 type="button"
-                onClick={() => applyPreset(6)}
-                className="px-3 py-1.5 rounded-lg text-xs font-medium border bg-white text-forest border-line hover:bg-motif-green/60 transition-colors cursor-pointer"
+                onClick={() => applyPreset('6m')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
+                  activePreset === '6m'
+                    ? 'bg-forest text-white border-forest'
+                    : 'bg-white text-forest border-line hover:bg-motif-green/60'
+                }`}
               >
                 6 Bulan
               </button>
               <button
                 type="button"
                 onClick={() => applyPreset('year')}
-                className="px-3 py-1.5 rounded-lg text-xs font-medium border bg-white text-forest border-line hover:bg-motif-green/60 transition-colors cursor-pointer"
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
+                  activePreset === 'year'
+                    ? 'bg-forest text-white border-forest'
+                    : 'bg-white text-forest border-line hover:bg-motif-green/60'
+                }`}
               >
                 Tahun Ini
               </button>
@@ -336,7 +411,11 @@ export default function AnalyticsPage({ section = 'sales' }) {
               <input
                 type="date"
                 value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
+                max={endDate || undefined}
+                onChange={(e) => {
+                  setActivePreset('custom');
+                  setStartDate(e.target.value);
+                }}
                 className="h-10 rounded-[10px] border border-line bg-white px-3 text-xs text-forest"
                 aria-label="Tanggal mulai analitik"
               />
@@ -344,7 +423,11 @@ export default function AnalyticsPage({ section = 'sales' }) {
               <input
                 type="date"
                 value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
+                min={startDate || undefined}
+                onChange={(e) => {
+                  setActivePreset('custom');
+                  setEndDate(e.target.value);
+                }}
                 className="h-10 rounded-[10px] border border-line bg-white px-3 text-xs text-forest"
                 aria-label="Tanggal akhir analitik"
               />
@@ -518,6 +601,17 @@ export default function AnalyticsPage({ section = 'sales' }) {
                 >
                   <ArrowUpDown className="w-3.5 h-3.5" />
                   <span>{order === 'asc' ? 'Naik' : 'Turun'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleDownloadRestockCsv}
+                  disabled={restockLoading || restockItems.length === 0}
+                  className="h-[44px] inline-flex items-center gap-1.5 px-3 rounded-[10px] border border-line bg-white text-xs font-medium text-forest hover:bg-motif-green/60 disabled:opacity-50 cursor-pointer"
+                  title="Unduh tabel rekomendasi prioritas restock ke CSV"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Unduh CSV</span>
                 </button>
               </div>
             </div>

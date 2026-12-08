@@ -31,6 +31,7 @@ export default function CsvImportModal({ open, onClose, onImported }) {
 
   const handleFileChange = (event) => {
     const file = event.target.files?.[0] || null;
+    event.target.value = '';
     setSelectedFile(file);
     setErrorMsg('');
     setRowErrors([]);

@@ -1,4 +1,5 @@
 import express from 'express';
+import { invalidateAnalyticsCache } from './analytics.js';
 import pool from './db.js';
 import { fail, ok, run, validate } from './middleware.js';
 import {
@@ -279,6 +280,7 @@ router.post('/', validate(createProductSchema, 'body'), run(async (req, res) => 
     }
 
     await client.query('COMMIT');
+    invalidateAnalyticsCache();
     return ok(res, 'Produk berhasil ditambahkan', formatProduct(rows[0], false), undefined, 201);
   } catch (error) {
     await client.query('ROLLBACK');
@@ -345,6 +347,7 @@ router.put(
 
       await recordStockMovement(client, productId, oldStock, Number(req.body.stok_tersedia), req.body.keterangan);
       await client.query('COMMIT');
+      invalidateAnalyticsCache();
       return ok(res, 'Produk berhasil diperbarui', formatProduct(rows[0], false));
     } catch (error) {
       await client.query('ROLLBACK');
@@ -393,6 +396,7 @@ router.patch(
       }
 
       await client.query('COMMIT');
+      invalidateAnalyticsCache();
       return ok(res, 'Produk berhasil diperbarui', formatProduct(rows[0], false));
     } catch (error) {
       await client.query('ROLLBACK');
@@ -410,11 +414,13 @@ router.delete('/:product_id', validate(productParamSchema, 'params'), run(async 
   try {
     const result = await pool.query('DELETE FROM products WHERE product_id = $1 RETURNING product_id', [productId]);
     if (result.rowCount === 0) return fail(res, 404, `Produk ${productId} tidak ditemukan`);
+    invalidateAnalyticsCache();
     return ok(res, `Produk ${productId} berhasil dihapus`, { product_id: productId });
   } catch (error) {
     // Jika produk sudah terikat transaksi (FK 23503), lakukan soft-delete (arsipkan)
     if (error.code === '23503') {
       await pool.query('UPDATE products SET is_archived = TRUE, updated_at = NOW() WHERE product_id = $1', [productId]);
+      invalidateAnalyticsCache();
       return ok(
         res,
         `Produk ${productId} diarsipkan karena sudah memiliki riwayat transaksi`,

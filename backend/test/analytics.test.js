@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  buildSkuMlFeatures,
   getAnalyticsSummaryHandler,
   getRestockPrioritiesHandler,
   importCsvHandler,
@@ -232,4 +233,101 @@ test('importCsvHandler menolak CSV dengan kolom wajib kurang dan menerima CSV va
   assert.equal(validRes.body.data.total_rows, 2);
   assert.equal(validRes.body.data.inserted_rows, 1);
   assert.equal(validRes.body.data.skipped_duplicates, 1);
+});
+
+test('buildSkuMlFeatures menyaring minggu tidak aktif dan fallback memakai proyeksi t+1', async () => {
+  const products = [
+    {
+      product_id: 'PRD-001',
+      nama_produk_standar: 'Gitar Yamaha',
+      kategori: 'Gitar',
+      harga_jual_standar: 1500000,
+      stok_tersedia: 8,
+      stok_minimum: 5,
+    },
+  ];
+  const weeklyRows = [
+    { product_id: 'PRD-001', minggu: '2026-11-16', qty_mingguan: 4, frekuensi_mingguan: 12 },
+    { product_id: 'PRD-001', minggu: '2026-11-23', qty_mingguan: 4, frekuensi_mingguan: 14 },
+    { product_id: 'PRD-001', minggu: '2026-11-30', qty_mingguan: 99, frekuensi_mingguan: 2 },
+  ];
+
+  const [features] = buildSkuMlFeatures(products, weeklyRows);
+  assert.equal(features.qty_terjual_7d, 4);
+  assert.equal(features.qty_terjual_30d, 8);
+
+  const mockDb = {
+    async query(sql) {
+      if (sql.includes('FROM products') && !sql.includes('JOIN')) {
+        return { rows: products };
+      }
+      return { rows: weeklyRows };
+    },
+  };
+
+  const emptyMlRes = createResponse();
+  await getRestockPrioritiesHandler(mockDb, async () => new Map())(
+    { query: { sort_by: 'days_of_supply', order: 'asc' } },
+    emptyMlRes,
+    (err) => {
+      throw err;
+    },
+  );
+  assert.equal(emptyMlRes.body.meta.is_fallback, true);
+  assert.equal(emptyMlRes.body.meta.model_source, 'Rule-based fallback');
+  assert.equal(emptyMlRes.body.data[0].prioritas_restock, 'Tinggi');
+});
+
+test('getRestockPrioritiesHandler menandai fallback parsial bila ada SKU yang hilang dari respons ML', async () => {
+  const mockDb = {
+    async query(sql) {
+      if (sql.includes('FROM products') && !sql.includes('JOIN')) {
+        return {
+          rows: [
+            {
+              product_id: 'PRD-001',
+              nama_produk_standar: 'Gitar Yamaha',
+              kategori: 'Gitar',
+              harga_jual_standar: 1500000,
+              stok_tersedia: 10,
+              stok_minimum: 2,
+            },
+            {
+              product_id: 'PRD-002',
+              nama_produk_standar: 'Speaker Baretone',
+              kategori: 'Speaker',
+              harga_jual_standar: 2450000,
+              stok_tersedia: 2,
+              stok_minimum: 5,
+            },
+          ],
+        };
+      }
+      return { rows: [] };
+    },
+  };
+
+  const partialMlFetcher = async () => new Map([
+    [
+      'PRD-001',
+      {
+        prioritas_restock: 'Rendah',
+        probabilitas: { Tinggi: 5, Sedang: 15, Rendah: 80 },
+      },
+    ],
+  ]);
+
+  const res = createResponse();
+  await getRestockPrioritiesHandler(mockDb, partialMlFetcher)(
+    { query: { sort_by: 'days_of_supply', order: 'asc' } },
+    res,
+    (err) => {
+      throw err;
+    },
+  );
+
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.meta.is_fallback, true);
+  assert.equal(res.body.meta.model_source, 'FastAPI ML (Fallback Parsial)');
+  assert.equal(res.body.data.length, 2);
 });
