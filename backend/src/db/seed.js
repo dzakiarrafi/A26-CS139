@@ -78,6 +78,64 @@ async function seed() {
     }
 
     console.log(`Seeding selesai: ${inserted} produk baru masuk (total CSV: ${rows.length} SKU).`);
+
+    const txCsvPath = path.resolve(__dirname, '../../../ml-restock/Dataset/clean_transaksi_penjualan.csv');
+    const txRaw = await fs.readFile(txCsvPath, 'utf-8');
+    const txRows = txRaw.split(/\r?\n/).filter((l) => l.trim().length > 0).slice(1);
+
+    let txInserted = 0;
+    const chunkSize = 500;
+    for (let start = 0; start < txRows.length; start += chunkSize) {
+      const chunk = txRows.slice(start, start + chunkSize);
+      const placeholders = [];
+      const values = [];
+
+      chunk.forEach((line, index) => {
+        const [
+          transactionId,
+          tanggal,
+          productId,
+          qtyTerjual,
+          hargaSatuan,
+          uangMasuk,
+          uangKeluar,
+          metodeBayar,
+          statusPembayaran,
+          sumberData,
+        ] = parseCsvLine(line);
+
+        const base = index * 10;
+        placeholders.push(
+          `($${base + 1}, $${base + 2}, $${base + 3}, $${base + 4}, $${base + 5}, $${base + 6}, $${base + 7}, $${base + 8}, $${base + 9}, $${base + 10})`,
+        );
+        values.push(
+          transactionId,
+          tanggal,
+          productId,
+          Math.round(Number(qtyTerjual)),
+          Number(hargaSatuan),
+          Number(uangMasuk),
+          Number(uangKeluar),
+          metodeBayar || 'Tunai',
+          statusPembayaran || 'Lunas',
+          sumberData || 'Sintetis_Tim_Simulasi',
+        );
+      });
+
+      const txRes = await pool.query(
+        `INSERT INTO transactions (
+          transaction_id, tanggal, product_id, qty_terjual, harga_satuan,
+          uang_masuk, uang_keluar, metode_bayar, status_pembayaran, sumber_data
+        ) VALUES ${placeholders.join(', ')}
+        ON CONFLICT (transaction_id) DO NOTHING`,
+        values,
+      );
+      txInserted += txRes.rowCount || 0;
+    }
+
+    console.log(
+      `Seeding transaksi selesai: ${txInserted} transaksi baru masuk (total CSV: ${txRows.length} baris).`,
+    );
   } catch (error) {
     console.error('Seeding gagal:', error.message);
     process.exitCode = 1;

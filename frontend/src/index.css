@@ -37,6 +37,33 @@ body {
 .nav-group a { height: 48px; margin-bottom: 8px; border-radius: 10px; font-weight: 400; }
 .nav-group a.active { font-weight: 600; }
 .nav-group svg { width: 20px; height: 20px; stroke-width: 1.5; }
+.nav-tree-trigger { height: 48px; border-radius: 10px; }
+.nav-tree-trigger .nav-tree-chevron { width: 16px; height: 16px; }
+.nav-tree-children { margin-top: 2px; margin-bottom: 6px; padding-left: 38px; }
+.nav-tree-item { position: relative; }
+.nav-tree-item::before {
+  content: "";
+  position: absolute;
+  left: -15px;
+  top: 0;
+  width: 11px;
+  height: 20px;
+  border-left: 1.5px solid #c2cfd6;
+  border-bottom: 1.5px solid #c2cfd6;
+  border-bottom-left-radius: 8px;
+  pointer-events: none;
+}
+.nav-tree-item:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: -15px;
+  top: 0;
+  bottom: 0;
+  border-left: 1.5px solid #c2cfd6;
+  pointer-events: none;
+}
+.nav-tree-item > a { height: 38px; margin-bottom: 4px; border-radius: 9px; font-size: 13px; }
+.nav-tree-item:last-child > a { margin-bottom: 0; }
 .nav-secondary { margin-top: 24px; padding-top: 20px; position: relative; }
 .nav-secondary::before, .nav-account::before { content: ""; position: absolute; inset: 0 8px auto; border-top: 1px solid var(--color-line); }
 .nav-secondary > p { margin-bottom: 16px; }
@@ -48,6 +75,7 @@ body {
 .inventory-heading button, .restore-button { min-height: 44px; border-radius: 9px; font-size: 13px; font-weight: 600; }
 .inventory-heading button { margin-top: 4px; min-width: 156px; }
 .inventory-heading button.bg-forest { width: 166px; padding-inline: 12px; }
+.analytics-page .inventory-card select { width: auto; min-width: 175px; white-space: nowrap; }
 .restore-button { padding: 0 19px; background: white; border: 1px solid var(--color-line); }
 .inventory-card { background: var(--color-soft-green); padding: 21px 24px 24px; border-radius: 24px; }
 .inventory-card > div:first-child { min-height: 45px; gap: 16px; }
@@ -67,6 +95,14 @@ body {
 .inventory-scroll tr:first-child td { height: 66px; padding-top: 6px; }
 .inventory-scroll tbody tr:hover { background: #ffffff70; }
 .inventory-scroll th:last-child, .inventory-scroll td:last-child { padding: 0 12px 0 0; }
+.analytics-page .inventory-scroll th,
+.analytics-page .inventory-scroll td { padding: 8px 16px; }
+.analytics-page .inventory-scroll th:first-child,
+.analytics-page .inventory-scroll td:first-child { padding-left: 12px; }
+.analytics-page .inventory-scroll th:nth-child(4),
+.analytics-page .inventory-scroll td:nth-child(4) { padding-right: 28px; }
+.analytics-page .inventory-scroll th:last-child,
+.analytics-page .inventory-scroll td:last-child { padding-left: 24px; padding-right: 16px; }
 .products-page th:nth-child(1) { width: 45.1%; }
 .products-page th:nth-child(2) { width: 20.3%; }
 .products-page th:nth-child(3) { width: 10%; }

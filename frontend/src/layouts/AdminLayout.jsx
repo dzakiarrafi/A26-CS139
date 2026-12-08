@@ -1,9 +1,9 @@
-import { useState } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
   Archive,
-  ExternalLink,
   ChevronDown,
+  ExternalLink,
   LayoutDashboard,
   LineChart,
   Menu,
@@ -18,16 +18,35 @@ const NAV_MENU = [
   { to: '/admin/products', label: 'Produk', icon: Package },
   { to: '/admin/stock', label: 'Stok', icon: Archive },
   { to: '/admin/sales', label: 'Penjualan', icon: Receipt },
-  { to: '/admin/analytics', label: 'Analitik', icon: LineChart },
+];
+
+const ANALYTICS_SUBMENU = [
+  { to: '/admin/analytics/sales', label: 'Ringkasan Penjualan' },
+  { to: '/admin/analytics/restock', label: 'Prioritas Restock' },
 ];
 
 export default function AdminLayout() {
+  const location = useLocation();
+  const isAnalyticsActive = location.pathname.startsWith('/admin/analytics');
+
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [analyticsOpen, setAnalyticsOpen] = useState(isAnalyticsActive);
+
+  useEffect(() => {
+    if (isAnalyticsActive) setAnalyticsOpen(true);
+  }, [isAnalyticsActive]);
 
   const navLinkClass = ({ isActive }) =>
     `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
       isActive
         ? 'active bg-forest text-white'
+        : 'text-muted hover:bg-motif-green/70 hover:text-forest'
+    }`;
+
+  const subLinkClass = ({ isActive }) =>
+    `flex items-center px-3 rounded-lg transition-colors ${
+      isActive
+        ? 'active bg-forest text-white font-semibold'
         : 'text-muted hover:bg-motif-green/70 hover:text-forest'
     }`;
 
@@ -64,6 +83,43 @@ export default function AdminLayout() {
               </NavLink>
             );
           })}
+
+          <div className="nav-tree">
+            <button
+              type="button"
+              onClick={() => setAnalyticsOpen((prev) => !prev)}
+              aria-expanded={analyticsOpen}
+              className={`nav-tree-trigger w-full flex items-center gap-3 px-3.5 text-sm transition-colors cursor-pointer ${
+                isAnalyticsActive
+                  ? 'text-forest font-semibold'
+                  : 'text-muted hover:bg-motif-green/70 hover:text-forest font-normal'
+              }`}
+            >
+              <LineChart className="w-4 h-4 shrink-0" />
+              <span>Analitik</span>
+              <ChevronDown
+                className={`nav-tree-chevron ml-auto shrink-0 transition-transform duration-200 ${
+                  analyticsOpen ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
+
+            {analyticsOpen && (
+              <div className="nav-tree-children">
+                {ANALYTICS_SUBMENU.map((sub) => (
+                  <div key={sub.to} className="nav-tree-item">
+                    <NavLink
+                      to={sub.to}
+                      onClick={() => setSidebarOpen(false)}
+                      className={subLinkClass}
+                    >
+                      <span>{sub.label}</span>
+                    </NavLink>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
 
         <div className="nav-group nav-secondary">
@@ -129,7 +185,6 @@ export default function AdminLayout() {
         <header className="lg:hidden flex items-center justify-between px-4 py-3 border-b border-line bg-soft-green">
           <div>
             <img src="/inventory/brand.png" width="145" height="33" alt="Silungkang Music & Sports" />
-
           </div>
           <button
             type="button"
