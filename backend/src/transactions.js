@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import express from 'express';
+import { invalidateAnalyticsCache } from './analytics.js';
 import pool from './db.js';
 import { fail, ok, run, validate } from './middleware.js';
 import {
@@ -103,6 +104,7 @@ export function createTransactionHandler(database = pool) {
       );
 
       await client.query('COMMIT');
+      invalidateAnalyticsCache();
       return ok(res, 'Transaksi berhasil dicatat dan stok produk diperbarui', {
         transaction: formatTransaction(transactions[0]),
         updated_product: {

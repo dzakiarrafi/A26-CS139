@@ -43,6 +43,13 @@ export function notFound(req, res) {
 
 export function errors(error, req, res, _next) {
   void _next;
+  if (error.name === 'MulterError') {
+    const msg = error.code === 'LIMIT_FILE_SIZE'
+      ? 'Ukuran file CSV maksimal 5 MB'
+      : `Gagal mengunggah file: ${error.message}`;
+    return fail(res, 400, msg);
+  }
+  if (error.statusCode === 400) return fail(res, 400, error.message, error.errors);
   if (error.code === '23505') return fail(res, 409, 'Data dengan ID tersebut sudah terdaftar');
   if (error.code === '23503') return fail(res, 409, 'Data masih digunakan oleh transaksi lain');
   if (error instanceof SyntaxError && 'body' in error) return fail(res, 400, 'Format JSON tidak valid');

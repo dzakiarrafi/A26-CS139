@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import AdminLayout from './layouts/AdminLayout';
+import AnalyticsPage from './pages/AnalyticsPage';
 import PlaceholderPage from './pages/PlaceholderPage';
 import ProductsPage from './pages/ProductsPage';
 import SalesPage from './pages/SalesPage';
@@ -24,15 +25,9 @@ export default function App() {
           <Route path="products" element={<ProductsPage />} />
           <Route path="stock" element={<StockPage />} />
           <Route path="sales" element={<SalesPage />} />
-          <Route
-            path="analytics"
-            element={(
-              <PlaceholderPage
-                title="Analitik & Prediksi Restock"
-                description="Dasbor analitik tren penjualan dan prioritas restock Data Science (Cycle 3)."
-              />
-            )}
-          />
+          <Route path="analytics" element={<Navigate to="/admin/analytics/sales" replace />} />
+          <Route path="analytics/sales" element={<AnalyticsPage section="sales" />} />
+          <Route path="analytics/restock" element={<AnalyticsPage section="restock" />} />
           <Route
             path="settings"
             element={(
