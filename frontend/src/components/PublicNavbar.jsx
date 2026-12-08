@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, Search, X } from 'lucide-react';
+import { Menu, MessageCircle, Search, X } from 'lucide-react';
 
 const NAV_LINKS = [
   { label: 'Beranda', hash: '#beranda', id: 'beranda' },
@@ -15,6 +15,7 @@ export default function PublicNavbar({
   mobileSearch = '',
   onMobileSearchChange,
   onMobileSearchSubmit,
+  onOpenChat,
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [currentSection, setCurrentSection] = useState(activeSection);
@@ -108,6 +109,16 @@ export default function PublicNavbar({
         </nav>
 
         <div className="md:hidden flex items-center gap-2">
+          {onOpenChat && (
+            <button
+              type="button"
+              onClick={onOpenChat}
+              aria-label="Buka Asisten Silungkang AI"
+              className="w-10 h-10 rounded-full bg-forest text-lime-brand border-2 border-lime-brand flex items-center justify-center shadow-sm cursor-pointer"
+            >
+              <MessageCircle className="w-4 h-4" />
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}

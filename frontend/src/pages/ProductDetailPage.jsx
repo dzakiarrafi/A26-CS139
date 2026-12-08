@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowUpRight, ChevronRight, Loader2, Package } from 'lucide-react';
+import AsistenChatWidget from '../components/AsistenChatWidget';
 import MobileProductDetail from '../components/MobileProductDetail';
 import PublicFooter from '../components/PublicFooter';
 import PublicNavbar from '../components/PublicNavbar';
@@ -11,7 +12,6 @@ import {
   getProducts,
 } from '../services/productsApi';
 import {
-  buildProductWhatsAppUrl,
   getCatalogCategoryLabel,
   getPublicProductImage,
 } from '../utils/catalogAssets';
@@ -22,6 +22,7 @@ export default function ProductDetailPage() {
   const [related, setRelated] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [chatOpen, setChatOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -89,6 +90,7 @@ export default function ProductDetailPage() {
           <MobileProductDetail
             product={product}
             related={related}
+            onOpenChat={() => setChatOpen(true)}
           />
 
           <main className="hidden md:flex flex-1 flex-col">
@@ -142,17 +144,16 @@ export default function ProductDetailPage() {
                       aria-hidden="true"
                       className="hidden sm:block absolute -left-24 lg:-left-30 -top-48 lg:-top-52 w-28 lg:w-32 h-auto pointer-events-none select-none"
                     />
-                    <a
-                      href={buildProductWhatsAppUrl(product)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-4 pl-7 pr-2 h-12 rounded-full bg-forest hover:bg-forest-hover text-white text-xs sm:text-sm font-semibold transition-colors shadow-md"
+                    <button
+                      type="button"
+                      onClick={() => setChatOpen(true)}
+                      className="inline-flex items-center gap-4 pl-7 pr-2 h-12 rounded-full bg-forest hover:bg-forest-hover text-white text-xs sm:text-sm font-semibold transition-colors shadow-md cursor-pointer"
                     >
                       <span>Tanya Produk</span>
                       <span className="w-8 h-8 rounded-full bg-lime-brand text-forest flex items-center justify-center">
                         <ArrowUpRight className="w-4 h-4" />
                       </span>
-                    </a>
+                    </button>
                   </div>
                 </div>
 
@@ -272,6 +273,12 @@ export default function ProductDetailPage() {
       <div className="hidden md:block">
         <PublicFooter />
       </div>
+      <AsistenChatWidget
+        open={chatOpen}
+        onOpenChange={setChatOpen}
+        product={product}
+        hideMobileLauncher
+      />
     </div>
   );
 }
