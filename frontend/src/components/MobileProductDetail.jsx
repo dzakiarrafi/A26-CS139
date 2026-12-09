@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowUpRight, ChevronLeft, ChevronRight, Heart, Package } from 'lucide-react';
 import {
-  buildProductWhatsAppUrl,
   getCatalogCategoryLabel,
   getPublicProductImage,
   getPublicStockLabel,
@@ -20,7 +19,7 @@ function readStoredFavorites() {
   }
 }
 
-export default function MobileProductDetail({ product, related = [] }) {
+export default function MobileProductDetail({ product, related = [], onOpenChat }) {
   const navigate = useNavigate();
   const [favorites, setFavorites] = useState(readStoredFavorites);
 
@@ -194,17 +193,16 @@ export default function MobileProductDetail({ product, related = [] }) {
       </div>
 
       <div className="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-line px-4 pt-3 pb-4">
-        <a
-          href={buildProductWhatsAppUrl(product)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="relative w-full h-12 rounded-full bg-forest hover:bg-forest-hover text-white flex items-center justify-center shadow-lg transition-colors"
+        <button
+          type="button"
+          onClick={onOpenChat}
+          className="relative w-full h-12 rounded-full bg-forest hover:bg-forest-hover text-white flex items-center justify-center shadow-lg transition-colors cursor-pointer"
         >
           <span className="text-sm font-semibold">Tanya Produk</span>
           <span className="w-8 h-8 rounded-full bg-lime-brand text-forest flex items-center justify-center absolute right-2">
             <ArrowUpRight className="w-4 h-4" />
           </span>
-        </a>
+        </button>
         <p className="mt-2 text-center text-[11px] text-muted">
           Tanyakan stok dan informasi langsung ke toko.
         </p>

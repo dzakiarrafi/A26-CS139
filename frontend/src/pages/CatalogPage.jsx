@@ -11,6 +11,7 @@ import {
   ShieldCheck,
   Star,
 } from 'lucide-react';
+import AsistenChatWidget from '../components/AsistenChatWidget';
 import CatalogProductCard from '../components/CatalogProductCard';
 import PublicFooter from '../components/PublicFooter';
 import PublicNavbar from '../components/PublicNavbar';
@@ -59,6 +60,7 @@ export default function CatalogPage() {
   const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
   const [limit, setLimit] = useState(8);
+  const [chatOpen, setChatOpen] = useState(false);
   const [favorites, setFavorites] = useState(() => {
     try {
       const saved = localStorage.getItem('silungkang_favorites');
@@ -154,6 +156,7 @@ export default function CatalogPage() {
         mobileSearch={searchInput}
         onMobileSearchChange={setSearchInput}
         onMobileSearchSubmit={scrollToCatalog}
+        onOpenChat={() => setChatOpen(true)}
       />
 
       <section id="beranda" className="relative overflow-hidden pt-2 pb-6 md:pt-4 md:pb-14">
@@ -891,6 +894,11 @@ export default function CatalogPage() {
       </section>
 
       <PublicFooter />
+      <AsistenChatWidget
+        open={chatOpen}
+        onOpenChange={setChatOpen}
+        hideMobileLauncher
+      />
     </div>
   );
 }
