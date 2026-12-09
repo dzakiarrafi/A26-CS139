@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import { Heart, Package } from 'lucide-react';
 import { formatRupiah } from '../services/productsApi';
 import {
@@ -7,72 +6,153 @@ import {
   getPublicStockLabel,
 } from '../utils/catalogAssets';
 
-export default function CatalogProductCard({ product, isFavorite, onToggleFavorite }) {
+function getStockClassName(product) {
+  const qty = Number(product?.stok_tersedia ?? 0);
+  const min = Number(product?.stok_minimum ?? 1);
+  if (qty <= 0) return 'is-empty';
+  if (qty <= min) return 'is-low';
+  return 'is-available';
+}
+
+export default function CatalogProductCard({
+  product,
+  isFavorite,
+  onToggleFavorite,
+  onOpenProduct,
+  variant = 'desktop',
+}) {
   const imageSrc = getPublicProductImage(product);
   const categoryLabel = getCatalogCategoryLabel(product.kategori);
   const stockInfo = getPublicStockLabel(product);
 
-  return (
-    <article className="group rounded-2xl sm:rounded-3xl bg-white border border-line/80 p-2.5 sm:p-3.5 shadow-[0_4px_18px_rgba(23,59,38,0.05)] hover:shadow-[0_12px_32px_rgba(23,59,38,0.10)] transition-shadow flex flex-col">
-      <div className="relative rounded-xl sm:rounded-2xl bg-[#F4F6F7] h-36 sm:h-52 flex items-center justify-center p-3 sm:p-5 overflow-hidden">
-        <span className="hidden sm:inline-block absolute top-3 left-3 px-3 py-1 rounded-full bg-white text-[11px] font-medium text-forest shadow-xs">
-          {categoryLabel}
-        </span>
+  if (variant === 'mobile') {
+    return (
+      <article className="group rounded-2xl bg-white border border-line/80 p-2.5 shadow-[0_4px_18px_rgba(23,59,38,0.05)] flex flex-col">
+        <div className="relative rounded-xl bg-[#F4F6F7] h-36 flex items-center justify-center p-3 overflow-hidden">
+          <button
+            type="button"
+            onClick={() => onToggleFavorite(product.product_id)}
+            aria-label={isFavorite ? 'Hapus dari favorit' : 'Simpan ke favorit'}
+            className="absolute top-2 right-2 w-7 h-7 rounded-full bg-white flex items-center justify-center shadow-xs cursor-pointer z-10"
+          >
+            <Heart
+              className={`w-3.5 h-3.5 ${
+                isFavorite ? 'fill-favorite text-favorite' : 'text-forest/70'
+              }`}
+            />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onOpenProduct(product)}
+            aria-label={`Lihat ${product.nama_produk_standar}`}
+            className="w-full h-full flex items-center justify-center cursor-pointer"
+          >
+            {imageSrc ? (
+              <img
+                src={imageSrc}
+                alt={product.nama_produk_standar}
+                className="max-h-28 w-auto object-contain mix-blend-multiply"
+              />
+            ) : (
+              <div className="flex flex-col items-center justify-center text-muted/60 gap-1">
+                <Package className="w-9 h-9" />
+                <span className="text-[10px] font-medium">{product.product_id}</span>
+              </div>
+            )}
+          </button>
+        </div>
 
         <button
           type="button"
-          onClick={() => onToggleFavorite(product.product_id)}
-          aria-label={isFavorite ? 'Hapus dari favorit' : 'Simpan ke favorit'}
-          className="absolute top-2 right-2 sm:top-3 sm:right-3 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white flex items-center justify-center shadow-xs hover:scale-105 transition-transform cursor-pointer z-10"
+          onClick={() => onOpenProduct(product)}
+          className="pt-2.5 px-1 flex-1 flex flex-col text-left cursor-pointer"
         >
-          <Heart
-            className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${
-              isFavorite ? 'fill-favorite text-favorite' : 'text-forest/70'
-            }`}
-          />
-        </button>
+          <p className="text-[11px] text-muted">{categoryLabel}</p>
+          <h3 className="text-xs font-bold text-[#182C36] mt-0.5 line-clamp-2 min-h-[2rem]">
+            {product.nama_produk_standar}
+          </h3>
 
-        <Link
-          to={`/products/${product.product_id}`}
-          className="w-full h-full flex items-center justify-center"
+          <div className="mt-1.5 flex flex-col gap-0.5">
+            <span className="text-xs font-bold text-[#182C36]">
+              {formatRupiah(product.harga_jual_standar)}
+            </span>
+            <span className={`text-[10px] font-medium ${stockInfo.tone}`}>
+              {stockInfo.text}
+            </span>
+          </div>
+        </button>
+      </article>
+    );
+  }
+
+  const stockClass = getStockClassName(product);
+
+  return (
+    <article className="catalog-product-card">
+      <div className="catalog-product-photo">
+        <button
+          type="button"
+          onClick={() => onOpenProduct(product)}
+          aria-label={`Lihat ${product.nama_produk_standar}`}
         >
           {imageSrc ? (
             <img
               src={imageSrc}
               alt={product.nama_produk_standar}
-              className="max-h-28 sm:max-h-36 w-auto object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-300"
+              className="catalog-product-image"
             />
           ) : (
-            <div className="flex flex-col items-center justify-center text-muted/60 gap-1">
-              <Package className="w-9 h-9 sm:w-12 sm:h-12" />
-              <span className="text-[10px] sm:text-[11px] font-medium">{product.product_id}</span>
+            <div className="catalog-product-fallback">
+              <Package size={44} strokeWidth={1.6} />
+              <span>{product.product_id}</span>
             </div>
           )}
-        </Link>
+        </button>
+
+        <span className="photo-category">{categoryLabel}</span>
+
+        <button
+          type="button"
+          className={`catalog-heart ${isFavorite ? 'is-saved' : ''}`}
+          aria-label={`${isFavorite ? 'Hapus' : 'Simpan'} ${product.nama_produk_standar} ${isFavorite ? 'dari' : 'ke'} favorit`}
+          aria-pressed={isFavorite}
+          onClick={() => onToggleFavorite(product.product_id)}
+        >
+          <Heart
+            size={18}
+            fill={isFavorite ? 'currentColor' : 'none'}
+            strokeWidth={2}
+          />
+        </button>
+
+        <div className="photo-indicators" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </div>
       </div>
 
-      <Link
-        to={`/products/${product.product_id}`}
-        className="pt-2.5 sm:pt-3.5 px-1 flex-1 flex flex-col"
-      >
-        <p className="text-[11px] sm:text-xs text-muted">{categoryLabel}</p>
-        <h3 className="text-xs sm:text-sm font-bold text-[#182C36] mt-0.5 line-clamp-2 min-h-[2rem] sm:min-h-[2.5rem]">
-          {product.nama_produk_standar}
+      <div className="product-card-copy">
+        <p>{categoryLabel}</p>
+        <h3>
+          <button type="button" onClick={() => onOpenProduct(product)}>
+            {product.nama_produk_standar}
+          </button>
         </h3>
-
-        <div className="mt-1.5 sm:mt-2 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5 sm:gap-2">
-          <span className="text-xs sm:text-sm font-bold text-[#182C36]">
-            {formatRupiah(product.harga_jual_standar)}
-          </span>
-          <span className={`text-[10px] sm:text-[11px] font-medium ${stockInfo.tone}`}>
-            {stockInfo.text}
-          </span>
+        <div className="product-card-meta">
+          <strong>{formatRupiah(product.harga_jual_standar)}</strong>
+          <span className={`stock-label ${stockClass}`}>{stockInfo.text}</span>
         </div>
+      </div>
 
-        <span className="hidden sm:inline-flex mt-3.5 w-full h-10 rounded-full bg-forest text-white text-xs font-semibold items-center justify-center group-hover:bg-forest-hover transition-colors">
-          Detail
-        </span>
-      </Link>
+      <button
+        type="button"
+        className="catalog-detail-button"
+        onClick={() => onOpenProduct(product)}
+      >
+        Detail
+      </button>
     </article>
   );
 }

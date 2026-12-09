@@ -3,6 +3,32 @@ export const STORE_WHATSAPP_DISPLAY = '0851-5978-5585';
 export const STORE_ADDRESS = 'Jl. Permindo No. 36, Padang Barat, Padang, Sumatera Barat';
 export const STORE_MAPS_URL = 'https://www.google.com/maps/search/?api=1&query=Jl.+Permindo+No.+36,+Padang+Barat,+Padang';
 
+export const CATALOG_ASSETS = {
+  logoDark: '/catalog/brand-logo-dark.svg',
+  logoLight: '/catalog/brand-logo-light.svg',
+  heroOrbit: '/catalog/hero-orbit.svg',
+  heroGuitar: '/catalog/hero-guitar-cutout.png',
+  heroShoe: '/catalog/hero-shoe-cutout.png',
+  heroShadowAmbient: '/catalog/hero-shadow-ambient.svg',
+  heroShadowGuitar: '/catalog/hero-shadow-guitar.svg',
+  heroShadowShoeSoft: '/catalog/hero-shadow-shoe-soft.svg',
+  heroShadowShoeClose: '/catalog/hero-shadow-shoe-close.svg',
+  badgeShield: '/catalog/badge-shield.svg',
+  badgeLayers: '/catalog/badge-layers.svg',
+  orderNode: '/catalog/order-node.svg',
+  mapPadangRoads: '/catalog/map-padang-roads.svg',
+  mapPin: '/catalog/map-pin.svg',
+  detailArcs: '/catalog/detail-arcs.svg',
+  detailGoldDisk: '/catalog/detail-gold-disk.svg',
+  detailMotif: '/catalog/detail-motif.png',
+  detailCtaArrow: '/catalog/detail-cta-arrow.svg',
+  detailSpecCircle: '/catalog/detail-spec-circle.svg',
+  detailRelatedBackdrop: '/catalog/detail-related-backdrop.svg',
+  chatClose: '/catalog/chat-close.svg',
+  chatAiIcon: '/catalog/chat-ai-icon.svg',
+  chatOnlineDot: '/catalog/chat-online-dot.svg',
+};
+
 const INVENTORY_PHOTOS = new Set([
   'PRD-001',
   'PRD-002',
