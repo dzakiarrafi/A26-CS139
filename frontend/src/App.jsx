@@ -3,7 +3,6 @@ import AdminLayout from './layouts/AdminLayout';
 import AnalyticsPage from './pages/AnalyticsPage';
 import CatalogPage from './pages/CatalogPage';
 import PlaceholderPage from './pages/PlaceholderPage';
-import ProductDetailPage from './pages/ProductDetailPage';
 import ProductsPage from './pages/ProductsPage';
 import SalesPage from './pages/SalesPage';
 import StockPage from './pages/StockPage';
@@ -13,7 +12,8 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<CatalogPage />} />
-        <Route path="/products/:product_id" element={<ProductDetailPage />} />
+        <Route path="/products/:product_id" element={<CatalogPage />} />
+        <Route path="/produk/:product_id" element={<CatalogPage />} />
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<Navigate to="/admin/products" replace />} />
           <Route

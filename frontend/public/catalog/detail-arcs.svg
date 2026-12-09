@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="1440" height="840" viewBox="0 0 1440 840" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Decor / Reference double background arcs" clip-path="url(#clip0_0_14)">
+<rect width="1440" height="840" fill="white"/>
+<path id="Vector" d="M88 -34C277 31 460 171 504 384C553 590 479 734 395 836" stroke-width="2.7" stroke-linecap="round" stroke="#DAE7DB"/>
+<path id="Vector_2" d="M406 -38C569 71 720 233 740 440C766 614 720 733 655 823" stroke-width="2.7" stroke-linecap="round" stroke="#DAE7DB"/>
+</g>
+<defs>
+<clipPath id="clip0_0_14">
+<rect width="1440" height="840" fill="white"/>
+</clipPath>
+</defs>
+</svg>

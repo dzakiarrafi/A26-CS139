@@ -1,65 +1,35 @@
 import { Link } from 'react-router-dom';
+import { CATALOG_ASSETS } from '../utils/catalogAssets';
+
+const FOOTER_LINKS = [
+  { id: 'beranda', label: 'Beranda' },
+  { id: 'katalog', label: 'Katalog' },
+  { id: 'cara-pesan', label: 'Cara Pesan' },
+  { id: 'tentang-kami', label: 'Tentang Kami' },
+];
 
 export default function PublicFooter() {
   return (
-    <footer className="bg-forest text-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-8">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pb-6 border-b border-white/15">
-          <Link to="/" className="inline-flex items-center">
+    <footer className="catalog-footer">
+      <div className="catalog-container">
+        <div className="footer-top">
+          <Link to="/#beranda" aria-label="Kembali ke beranda">
             <img
-              src="/inventory/brand.png"
+              src={CATALOG_ASSETS.logoLight}
               alt="Silungkang Music & Sports"
-              className="h-9 w-auto object-contain brightness-0 invert"
             />
           </Link>
-
-          <nav className="sm:hidden flex flex-col gap-3 text-sm text-white/90" aria-label="Footer">
-            <div className="flex items-center gap-6">
-              <a href="/#beranda" className="hover:text-lime-brand transition-colors">
-                Beranda
-              </a>
-              <a href="/#katalog" className="hover:text-lime-brand transition-colors">
-                Katalog
-              </a>
-              <a href="/#cara-pesan" className="hover:text-lime-brand transition-colors">
-                Cara Pesan
-              </a>
-            </div>
-            <div className="flex items-center gap-6">
-              <a href="/#testimoni" className="hover:text-lime-brand transition-colors">
-                Testimoni
-              </a>
-              <a href="/#tentang-kami" className="hover:text-lime-brand transition-colors">
-                Tentang Kami
-              </a>
-            </div>
-          </nav>
-
-          <nav className="hidden sm:flex flex-wrap items-center gap-6 text-sm text-white/85" aria-label="Footer">
-            <a href="/#beranda" className="hover:text-lime-brand transition-colors">
-              Beranda
-            </a>
-            <a href="/#katalog" className="hover:text-lime-brand transition-colors">
-              Katalog
-            </a>
-            <a href="/#cara-pesan" className="hover:text-lime-brand transition-colors">
-              Cara Pesan
-            </a>
-            <a href="/#testimoni" className="hover:text-lime-brand transition-colors">
-              Testimoni
-            </a>
-            <a href="/#tentang-kami" className="hover:text-lime-brand transition-colors">
-              Tentang Kami
-            </a>
-            <Link to="/admin/products" className="text-white/65 hover:text-lime-brand transition-colors">
-              Portal Staf
-            </Link>
+          <nav aria-label="Navigasi footer">
+            {FOOTER_LINKS.map((item) => (
+              <Link key={item.id} to={`/#${item.id}`}>
+                {item.label}
+              </Link>
+            ))}
           </nav>
         </div>
-
-        <div className="pt-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-white/65">
-          <p>&copy; 2026 Silungkang Musik. Hak cipta dilindungi.</p>
-          <p>Padang, Indonesia</p>
+        <div className="footer-bottom">
+          <span>© 2026 Silungkang Musik. Hak cipta dilindungi.</span>
+          <span>Padang, Indonesia</span>
         </div>
       </div>
     </footer>
