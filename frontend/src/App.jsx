@@ -1,7 +1,9 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import AdminLayout from './layouts/AdminLayout';
 import AnalyticsPage from './pages/AnalyticsPage';
+import CatalogPage from './pages/CatalogPage';
 import PlaceholderPage from './pages/PlaceholderPage';
+import ProductDetailPage from './pages/ProductDetailPage';
 import ProductsPage from './pages/ProductsPage';
 import SalesPage from './pages/SalesPage';
 import StockPage from './pages/StockPage';
@@ -10,7 +12,8 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Navigate to="/admin/products" replace />} />
+        <Route path="/" element={<CatalogPage />} />
+        <Route path="/products/:product_id" element={<ProductDetailPage />} />
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<Navigate to="/admin/products" replace />} />
           <Route
@@ -38,7 +41,7 @@ export default function App() {
             )}
           />
         </Route>
-        <Route path="*" element={<Navigate to="/admin/products" replace />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   );
