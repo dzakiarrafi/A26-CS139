@@ -9,6 +9,7 @@ import CatalogProductModal from '../components/CatalogProductModal';
 import PublicFooter from '../components/PublicFooter';
 import PublicNavbar from '../components/PublicNavbar';
 import { extractErrorMessage, formatRupiah, getProducts } from '../services/productsApi';
+import { getPublicStoreSettings } from '../services/settingsApi';
 import { getPublicProductImage } from '../utils/catalogAssets';
 import './catalog.css';
 
@@ -45,6 +46,7 @@ export default function CatalogPage() {
 
   const [chatOpen, setChatOpen] = useState(false);
   const [chatProduct, setChatProduct] = useState(null);
+  const [storeSettings, setStoreSettings] = useState(null);
 
   const [favorites, setFavorites] = useState(() => {
     try {
@@ -73,6 +75,22 @@ export default function CatalogPage() {
       }
     }
     loadFeatured();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    async function loadStoreSettings() {
+      try {
+        const res = await getPublicStoreSettings();
+        if (active && res?.data) setStoreSettings(res.data);
+      } catch {
+        // Safe fallback to static store defaults.
+      }
+    }
+    loadStoreSettings();
     return () => {
       active = false;
     };
@@ -198,6 +216,7 @@ export default function CatalogPage() {
             scrollToCatalog();
           }}
           onScrollToCatalog={scrollToCatalog}
+          storeSettings={storeSettings}
         />
 
         {featured.length > 0 && (
@@ -540,16 +559,20 @@ export default function CatalogPage() {
           </div>
         </section>
 
-        <CatalogInfoSections onScrollToCatalog={scrollToCatalog} />
+        <CatalogInfoSections
+          onScrollToCatalog={scrollToCatalog}
+          storeSettings={storeSettings}
+        />
       </main>
 
-      <PublicFooter />
+      <PublicFooter storeSettings={storeSettings} />
 
       <AsistenChatWidget
         open={chatOpen}
         onOpenChange={setChatOpen}
         product={activeChatProduct}
         hideMobileLauncher
+        storeSettings={storeSettings}
       />
 
       {activeProductId && (
@@ -562,6 +585,7 @@ export default function CatalogPage() {
             setChatProduct(loadedProduct);
             setChatOpen(true);
           }}
+          storeSettings={storeSettings}
         />
       )}
     </div>

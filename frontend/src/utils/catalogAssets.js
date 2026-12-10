@@ -1,13 +1,14 @@
 export const STORE_WHATSAPP_NUMBER = '6285159785585';
 export const STORE_WHATSAPP_DISPLAY = '0851-5978-5585';
 export const STORE_ADDRESS = 'Jl. Permindo No. 36, Padang Barat, Padang, Sumatera Barat';
-export const STORE_MAPS_URL = 'https://www.google.com/maps/search/?api=1&query=Jl.+Permindo+No.+36,+Padang+Barat,+Padang';
+export const STORE_MAPS_URL = 'https://www.google.com/maps/place/Silungkang+Music/@-0.9473919,100.3595206,19z/data=!3m1!4b1!4m6!3m5!1s0x2fd4b9483966da13:0x9fb5ac3653978096!8m2!3d-0.9473919!4d100.3595206!16s%2Fg%2F1hd_bgw6c';
 
 export const CATALOG_ASSETS = {
   logoDark: '/catalog/brand-logo-dark.svg',
   logoLight: '/catalog/brand-logo-light.svg',
   heroOrbit: '/catalog/hero-orbit.svg',
   heroGuitar: '/catalog/hero-guitar-cutout.png',
+  heroDrum: '/catalog/hero-drum.png',
   heroShoe: '/catalog/hero-shoe-cutout.png',
   heroShadowAmbient: '/catalog/hero-shadow-ambient.svg',
   heroShadowGuitar: '/catalog/hero-shadow-guitar.svg',
@@ -76,16 +77,44 @@ export function getPublicStockLabel(product) {
   return { text: 'Stok tersedia', tone: 'text-emerald-700' };
 }
 
-export function buildProductWhatsAppUrl(product) {
+export function normalizeWhatsAppNumber(raw) {
+  const digits = String(raw || '').replace(/\D+/g, '');
+  if (!digits) return STORE_WHATSAPP_NUMBER;
+  if (digits.startsWith('0')) return `62${digits.slice(1)}`;
+  if (digits.startsWith('8')) return `62${digits}`;
+  return digits;
+}
+
+export function buildGoogleMapsUrl(address) {
+  const cleanAddress = String(address || '').trim();
+  if (!cleanAddress || /permindo/i.test(cleanAddress)) return STORE_MAPS_URL;
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(cleanAddress)}`;
+}
+
+export function buildGoogleMapsEmbedUrl(address, storeName = '') {
+  const cleanAddress = String(address || '').trim();
+  if (!cleanAddress || /permindo/i.test(cleanAddress)) {
+    return 'https://maps.google.com/maps?q=Silungkang+Music,+Jl.+Permindo+No.36,+Padang&t=&z=17&ie=UTF8&iwloc=&output=embed';
+  }
+  const query = storeName?.trim() ? `${storeName.trim()}, ${cleanAddress}` : cleanAddress;
+  return `https://maps.google.com/maps?q=${encodeURIComponent(query)}&t=&z=16&ie=UTF8&iwloc=&output=embed`;
+}
+
+export function buildProductWhatsAppUrl(product, storeSettings = null) {
   const name = product?.nama_produk_standar || 'produk di katalog';
   const id = product?.product_id ? ` (${product.product_id})` : '';
   const price = product?.harga_jual_standar
     ? ` dengan harga Rp ${Number(product.harga_jual_standar).toLocaleString('id-ID')}`
     : '';
-  const text = `Halo Silungkang Musik, saya ingin menanyakan ketersediaan dan memesan ${name}${id}${price}.`;
-  return `https://wa.me/${STORE_WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+  const storeName = storeSettings?.store_name?.trim() || 'Silungkang Musik';
+  const waNumber = normalizeWhatsAppNumber(storeSettings?.whatsapp_number);
+  const text = `Halo ${storeName}, saya ingin menanyakan ketersediaan dan memesan ${name}${id}${price}.`;
+  return `https://wa.me/${waNumber}?text=${encodeURIComponent(text)}`;
 }
 
-export function buildGeneralWhatsAppUrl(message = 'Halo Silungkang Musik, saya ingin bertanya tentang ketersediaan produk di toko.') {
-  return `https://wa.me/${STORE_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+export function buildGeneralWhatsAppUrl(message, storeSettings = null) {
+  const storeName = storeSettings?.store_name?.trim() || 'Silungkang Musik';
+  const waNumber = normalizeWhatsAppNumber(storeSettings?.whatsapp_number);
+  const body = message || `Halo ${storeName}, saya ingin bertanya tentang ketersediaan produk di toko.`;
+  return `https://wa.me/${waNumber}?text=${encodeURIComponent(body)}`;
 }

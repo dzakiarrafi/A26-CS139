@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { hashPassword } from '../auth.js';
 import pool from '../db.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -135,6 +136,23 @@ async function seed() {
 
     console.log(
       `Seeding transaksi selesai: ${txInserted} transaksi baru masuk (total CSV: ${txRows.length} baris).`,
+    );
+
+    const adminUsername = process.env.SEED_ADMIN_USERNAME?.trim() || 'admin_silungkang';
+    const adminPassword = process.env.SEED_ADMIN_PASSWORD?.trim() || 'silungkang2026';
+    const userRes = await pool.query(
+      `INSERT INTO users (username, nama, role, password_hash)
+       VALUES ($1, $2, $3, $4)
+       ON CONFLICT (username) DO NOTHING`,
+      [
+        adminUsername,
+        'Staf Operasional Silungkang Musik',
+        'admin',
+        hashPassword(adminPassword),
+      ],
+    );
+    console.log(
+      `Seeding user admin (${adminUsername}): ${userRes.rowCount > 0 ? 'berhasil dibuat' : 'sudah terdaftar'}.`,
     );
   } catch (error) {
     console.error('Seeding gagal:', error.message);

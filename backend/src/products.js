@@ -1,5 +1,6 @@
 import express from 'express';
 import { invalidateAnalyticsCache } from './analytics.js';
+import { requireAuth } from './auth.js';
 import pool from './db.js';
 import { fail, ok, run, validate } from './middleware.js';
 import {
@@ -175,6 +176,7 @@ router.get('/:product_id', validate(productParamSchema, 'params'), run(async (re
 // GET /api/v1/products/:product_id/stock-movements
 router.get(
   '/:product_id/stock-movements',
+  requireAuth(),
   validate(productParamSchema, 'params'),
   validate(stockMovementQuerySchema, 'query'),
   run(async (req, res) => {
@@ -238,7 +240,7 @@ router.get(
 );
 
 // POST /api/v1/products
-router.post('/', validate(createProductSchema, 'body'), run(async (req, res) => {
+router.post('/', requireAuth(), validate(createProductSchema, 'body'), run(async (req, res) => {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
@@ -293,6 +295,7 @@ router.post('/', validate(createProductSchema, 'body'), run(async (req, res) => 
 // PUT /api/v1/products/:product_id
 router.put(
   '/:product_id',
+  requireAuth(),
   validate(productParamSchema, 'params'),
   validate(updateProductSchema, 'body'),
   run(async (req, res) => {
@@ -361,6 +364,7 @@ router.put(
 // PATCH /api/v1/products/:product_id
 router.patch(
   '/:product_id',
+  requireAuth(),
   validate(productParamSchema, 'params'),
   validate(patchProductSchema, 'body'),
   run(async (req, res) => {
@@ -408,7 +412,7 @@ router.patch(
 );
 
 // DELETE /api/v1/products/:product_id
-router.delete('/:product_id', validate(productParamSchema, 'params'), run(async (req, res) => {
+router.delete('/:product_id', requireAuth(), validate(productParamSchema, 'params'), run(async (req, res) => {
   const { product_id: productId } = req.params;
 
   try {

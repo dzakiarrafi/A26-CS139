@@ -1,17 +1,25 @@
 import { useEffect, useState } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Archive,
   ChevronDown,
   ExternalLink,
   LayoutDashboard,
   LineChart,
+  LogOut,
   Menu,
   Package,
   Receipt,
   Settings,
   X,
 } from 'lucide-react';
+import { useAuth } from '../context/useAuth';
+
+function getInitials(name) {
+  const parts = String(name || 'ST').trim().split(/\s+/);
+  if (parts.length >= 2) return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  return parts[0].slice(0, 2).toUpperCase();
+}
 
 const NAV_MENU = [
   { to: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -27,10 +35,22 @@ const ANALYTICS_SUBMENU = [
 
 export default function AdminLayout() {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
   const isAnalyticsActive = location.pathname.startsWith('/admin/analytics');
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [analyticsOpen, setAnalyticsOpen] = useState(isAnalyticsActive);
+
+  const handleLogout = async () => {
+    setSidebarOpen(false);
+    await logout();
+    navigate('/admin/login', { replace: true });
+  };
+
+  const displayName = user?.nama || 'Staf Toko';
+  const displayRole = user?.role === 'staff' ? 'Staf toko' : 'Admin toko';
+  const initials = getInitials(displayName);
 
   useEffect(() => {
     if (isAnalyticsActive) setAnalyticsOpen(true);
@@ -147,13 +167,21 @@ export default function AdminLayout() {
 
       <div className="nav-account flex items-center gap-2.5">
         <div className="w-10 h-10 rounded-full bg-[#40738d] text-white flex items-center justify-center text-xs font-bold shrink-0">
-          ST
+          {initials}
         </div>
-        <div className="min-w-0">
-          <p className="text-sm font-semibold text-forest truncate">Staf Toko</p>
-          <p className="text-xs text-muted truncate">Admin toko</p>
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-semibold text-forest truncate">{displayName}</p>
+          <p className="text-xs text-muted truncate">{displayRole}</p>
         </div>
-        <ChevronDown size={16} className="ml-auto text-muted" />
+        <button
+          type="button"
+          onClick={handleLogout}
+          title="Keluar"
+          aria-label="Keluar dari panel admin"
+          className="p-2 rounded-lg text-muted hover:text-red-700 hover:bg-red-50 transition-colors cursor-pointer shrink-0"
+        >
+          <LogOut className="w-4 h-4" />
+        </button>
       </div>
     </div>
   );
