@@ -97,7 +97,8 @@ function computeSampleStdDev(values) {
   return Math.sqrt(variance);
 }
 
-export function buildSkuMlFeatures(products, weeklyRows, overallStats = null) {
+export function buildSkuMlFeatures(products, weeklyRows, salesRows = []) {
+  const salesByProduct = new Map(salesRows.map((row) => [row.product_id, row]));
   const weekTotals = new Map();
   weeklyRows.forEach((row) => {
     weekTotals.set(row.minggu, (weekTotals.get(row.minggu) || 0) + Number(row.frekuensi_mingguan || 0));
@@ -141,13 +142,9 @@ export function buildSkuMlFeatures(products, weeklyRows, overallStats = null) {
     const salesVelocity = qty30d / 30;
     const daysOfSupply = stokTersedia / (salesVelocity + 0.01);
     const rasioStokMinimum = stokTersedia / (stokMinimum + 0.01);
-
-    let usulanStokMinimum = Math.max(stokMinimum, Math.ceil(salesVelocity * 14));
-    if (overallStats && overallStats.totalDays > 0) {
-      const totalQty = overallStats.totalQtyByProduct?.get(product.product_id) || 0;
-      const avgDailySales = totalQty / overallStats.totalDays;
-      usulanStokMinimum = Math.max(stokMinimum, Math.ceil(avgDailySales * 14));
-    }
+    const sales = salesByProduct.get(product.product_id);
+    const avgDailySales = Number(sales?.total_qty ?? 0) / Math.max(1, Number(sales?.total_days ?? 1));
+    const usulanStokMinimum = Math.max(stokMinimum, Math.ceil(avgDailySales * 14));
 
     return {
       product_id: product.product_id,
@@ -531,7 +528,19 @@ export function getRestockPrioritiesHandler(database = pool, mlFetcher = fetchMl
         }
       }
 
-      const skuFeatures = buildSkuMlFeatures(products, weeklyRows, overallStats);
+      // Match Streamlit's default period: first through last transaction date, inclusive.
+      const { rows: salesRows } = await database.query(
+        `WITH period AS (
+          SELECT GREATEST(1, MAX(tanggal)::date - MIN(tanggal)::date + 1) AS total_days
+          FROM transactions
+        )
+        SELECT product_id, SUM(qty_terjual) AS total_qty, period.total_days
+        FROM transactions
+        CROSS JOIN period
+        GROUP BY product_id, period.total_days`,
+      );
+
+      const skuFeatures = buildSkuMlFeatures(products, weeklyRows, salesRows);
       let predictionMap = new Map();
 
       try {
