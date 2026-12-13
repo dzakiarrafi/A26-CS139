@@ -72,7 +72,7 @@ export default function AdminLayout() {
     <div className="admin-nav flex flex-col h-full">
       <div className="nav-sections">
         <div className="nav-brand flex items-center justify-between">
-          <img src="/inventory/brand.png" alt="Silungkang Music & Sports" width="198" height="44" />
+          <img src="/catalog/brand-logo-dark.svg" alt="Silungkang Music & Sports" width="198" height="44" />
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
@@ -210,7 +210,7 @@ export default function AdminLayout() {
       <div className="admin-workspace flex-1 flex flex-col min-w-0">
         <header className="lg:hidden flex items-center justify-between px-4 py-3 border-b border-line bg-soft-green">
           <div>
-            <img src="/inventory/brand.png" width="145" height="33" alt="Silungkang Music & Sports" />
+            <img src="/catalog/brand-logo-dark.svg" width="145" height="33" alt="Silungkang Music & Sports" />
           </div>
           <button
             type="button"

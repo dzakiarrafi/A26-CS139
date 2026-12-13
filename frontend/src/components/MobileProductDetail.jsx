@@ -82,7 +82,7 @@ export default function MobileProductDetail({
 
         <Link to="/" onClick={onClose} aria-label="Silungkang Music & Sports">
           <img
-            src="/inventory/brand.png"
+            src="/catalog/brand-logo-dark.svg"
             alt="Silungkang Music & Sports"
             className="h-8 w-auto object-contain"
           />
