@@ -1,6 +1,7 @@
 import express from 'express';
 import analyticsRouter from './analytics.js';
 import authRouter, { requireAuth } from './auth.js';
+import chatRouter from './chat.js';
 import productsRouter from './products.js';
 import settingsRouter, { getPublicSettingsHandler } from './settings.js';
 import transactionsRouter from './transactions.js';
@@ -12,6 +13,7 @@ router.get('/', (req, res) => {
 });
 
 router.use('/api/v1/auth', authRouter);
+router.use('/api/v1/chat', chatRouter);
 router.use('/api/v1/products', productsRouter);
 router.use('/api/v1/transactions', requireAuth(), transactionsRouter);
 router.use('/api/v1/analytics', requireAuth(), analyticsRouter);
