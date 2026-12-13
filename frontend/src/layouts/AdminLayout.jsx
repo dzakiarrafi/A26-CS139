@@ -4,7 +4,6 @@ import {
   Archive,
   ChevronDown,
   ExternalLink,
-  LayoutDashboard,
   LineChart,
   LogOut,
   Menu,
@@ -22,7 +21,6 @@ function getInitials(name) {
 }
 
 const NAV_MENU = [
-  { to: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/admin/products', label: 'Produk', icon: Package },
   { to: '/admin/stock', label: 'Stok', icon: Archive },
   { to: '/admin/sales', label: 'Penjualan', icon: Receipt },
@@ -89,22 +87,7 @@ export default function AdminLayout() {
           <p className="px-3 text-[11px] font-semibold tracking-wider text-muted uppercase mb-2">
             Menu
           </p>
-          {NAV_MENU.map((item) => {
-            const Icon = item.icon;
-            return (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                onClick={() => setSidebarOpen(false)}
-                className={navLinkClass}
-              >
-                <Icon className="w-4 h-4 shrink-0" />
-                <span>{item.label}</span>
-              </NavLink>
-            );
-          })}
-
-          <div className="nav-tree">
+          <div className="nav-tree mb-2">
             <button
               type="button"
               onClick={() => setAnalyticsOpen((prev) => !prev)}
@@ -140,6 +123,21 @@ export default function AdminLayout() {
               </div>
             )}
           </div>
+
+          {NAV_MENU.map((item) => {
+            const Icon = item.icon;
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                onClick={() => setSidebarOpen(false)}
+                className={navLinkClass}
+              >
+                <Icon className="w-4 h-4 shrink-0" />
+                <span>{item.label}</span>
+              </NavLink>
+            );
+          })}
         </div>
 
         <div className="nav-group nav-secondary">
