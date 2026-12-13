@@ -35,6 +35,38 @@ body {
   font-family: var(--font-sans);
 }
 
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #bfd0d9 transparent;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #bfd0d9;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #173b26;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
 .admin-shell { background: var(--color-soft-green); color: #182c36; }
 .admin-workspace { background: white; border-radius: 24px; }
 .admin-nav { padding: 28px 16px; overflow-y: auto; }

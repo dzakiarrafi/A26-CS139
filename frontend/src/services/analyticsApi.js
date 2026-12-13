@@ -1,4 +1,10 @@
-import axios from 'axios';
+import apiClient from './apiClient';
+
+function cleanQuery(params = {}) {
+  return Object.fromEntries(
+    Object.entries(params).filter(([, v]) => v !== '' && v !== undefined && v !== null),
+  );
+}
 
 export const RESTOCK_PRIORITIES = ['Tinggi', 'Sedang', 'Rendah'];
 
@@ -8,32 +14,20 @@ export const RESTOCK_SORT_OPTIONS = [
   { value: 'sales_velocity', label: 'Kecepatan Jual' },
 ];
 
-const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api/v1',
-  timeout: 15000,
-  headers: { 'Content-Type': 'application/json' },
-});
-
-function cleanQuery(params = {}) {
-  return Object.fromEntries(
-    Object.entries(params).filter(([, v]) => v !== '' && v !== undefined && v !== null),
-  );
-}
-
 export async function getAnalyticsSummary(params = {}) {
-  const { data } = await api.get('/analytics/summary', { params: cleanQuery(params) });
+  const { data } = await apiClient.get('/analytics/summary', { params: cleanQuery(params) });
   return data;
 }
 
 export async function getRestockPriorities(params = {}) {
-  const { data } = await api.get('/analytics/restock-priorities', { params: cleanQuery(params) });
+  const { data } = await apiClient.get('/analytics/restock-priorities', { params: cleanQuery(params) });
   return data;
 }
 
 export async function importTransactionsCsv(file) {
   const formData = new FormData();
   formData.append('file', file);
-  const { data } = await api.post('/analytics/import-csv', formData, {
+  const { data } = await apiClient.post('/analytics/import-csv', formData, {
     headers: { 'Content-Type': 'multipart/form-data' },
     timeout: 30000,
   });

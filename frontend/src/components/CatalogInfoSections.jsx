@@ -1,8 +1,11 @@
 import { ArrowUpRight, ExternalLink, Star } from 'lucide-react';
 import {
   CATALOG_ASSETS,
+  STORE_ADDRESS,
   STORE_MAPS_URL,
   buildGeneralWhatsAppUrl,
+  buildGoogleMapsEmbedUrl,
+  buildGoogleMapsUrl,
 } from '../utils/catalogAssets';
 
 const ORDER_STEPS = [
@@ -20,18 +23,25 @@ const ORDER_STEPS = [
   },
 ];
 
+const FEATURED_REVIEW = {
+  initials: 'RP',
+  name: 'ripinpis peace',
+  location: 'Local Guide · Ulasan Google Maps',
+  quote: '“Good, barang oke original dan sangat lengkap — mungkin salah satu toko musik paling lengkap di Sumatra Barat menurut saya. Staff sangat ramah dan responsif, pelayanannya sudah sangat baik 10/10.”',
+};
+
 const SMALL_TESTIMONIALS = [
   {
-    initials: 'DA',
-    name: 'Dewi A.',
-    location: 'Pelanggan, Padang Barat',
-    quote: '“Butuh raket badminton mendadak, chat WA langsung dibalas cepat dan barang bisa diambil hari itu juga.”',
+    initials: 'HN',
+    name: 'Hobi Nyetir',
+    location: 'Local Guide · Ulasan Google Maps',
+    quote: '“Mantaaap, pelayanan okeh dan alat2 musik mamtap.. semoga awet alat2 yg dibeli...”',
   },
   {
-    initials: 'FH',
-    name: 'Fajar H.',
-    location: 'Pelanggan tetap',
-    quote: '“Stoknya lengkap, dari alat musik sampai perlengkapan olahraga ada. Jadi favorit langganan keluarga kami.”',
+    initials: 'CP',
+    name: 'cecep permana',
+    location: 'Local Guide · Ulasan Google Maps',
+    quote: '“Berkualitas. Penjualnya ramah. Da bon is the best.”',
   },
 ];
 
@@ -71,7 +81,11 @@ function RatingStars({ small = false }) {
   );
 }
 
-export default function CatalogInfoSections({ onScrollToCatalog }) {
+export default function CatalogInfoSections({ onScrollToCatalog, storeSettings = null }) {
+  const storeName = storeSettings?.store_name?.trim() || 'Silungkang Music';
+  const storeAddress = storeSettings?.store_address?.trim() || STORE_ADDRESS;
+  const mapsUrl = buildGoogleMapsUrl(storeAddress);
+  const mapsEmbedUrl = buildGoogleMapsEmbedUrl(storeAddress, storeName);
   return (
     <>
       <section id="cara-pesan" className="catalog-order">
@@ -125,30 +139,41 @@ export default function CatalogInfoSections({ onScrollToCatalog }) {
       </section>
 
       <section id="testimoni" className="catalog-testimonials catalog-container">
-        <p className="section-eyebrow">
-          <span className="eyebrow-dot" aria-hidden="true" />
-          CERITA PELANGGAN
-        </p>
-        <h2>Mereka yang sudah berbelanja.</h2>
+        <div className="testimonials-header">
+          <div>
+            <p className="section-eyebrow">
+              <span className="eyebrow-dot" aria-hidden="true" />
+              ULASAN GOOGLE MAPS
+            </p>
+            <h2>Mereka yang sudah berbelanja.</h2>
+          </div>
+          <a
+            href={STORE_MAPS_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="testimonials-gmaps-badge"
+          >
+            <Star size={15} fill="#f59e0b" color="#f59e0b" aria-hidden="true" />
+            <span>4,5 · 279 ulasan Google Maps</span>
+            <ExternalLink size={13} aria-hidden="true" />
+          </a>
+        </div>
         <p className="testimonials-description">
-          Kesan pelanggan saat memilih perlengkapan musik dan olahraga.
+          Kesan pelanggan yang berbelanja perlengkapan musik di Silungkang Music Padang.
         </p>
 
         <div className="testimonials-grid">
           <article className="testimonial-featured">
             <div className="quote-heading">
               <RatingStars />
-              <small>CERITA PILIHAN</small>
+              <small>ULASAN PILIHAN · 5★</small>
             </div>
-            <blockquote>
-              “Belanja gitar akustik di sini, harga masuk akal dan pelayanannya
-              ramah banget, kayak beli ke saudara sendiri.”
-            </blockquote>
+            <blockquote>{FEATURED_REVIEW.quote}</blockquote>
             <div className="quote-person">
-              <span className="quote-avatar">RS</span>
+              <span className="quote-avatar">{FEATURED_REVIEW.initials}</span>
               <div>
-                <strong>Rian S.</strong>
-                <p>Pelanggan, Padang</p>
+                <strong>{FEATURED_REVIEW.name}</strong>
+                <p>{FEATURED_REVIEW.location}</p>
               </div>
               <b aria-hidden="true">”</b>
             </div>
@@ -191,26 +216,24 @@ export default function CatalogInfoSections({ onScrollToCatalog }) {
 
             <div className="catalog-map">
               <div className="map-art">
-                <img
-                  src={CATALOG_ASSETS.mapPadangRoads}
-                  alt="Ilustrasi lokasi toko di Padang Barat"
+                <iframe
+                  title={`Peta lokasi ${storeName}`}
+                  src={mapsEmbedUrl}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  allowFullScreen
+                  className="catalog-map-iframe"
                 />
                 <span>LOKASI · PADANG BARAT</span>
-                <img
-                  className="map-pin"
-                  src={CATALOG_ASSETS.mapPin}
-                  alt=""
-                />
-                <small>Jl. Permindo</small>
               </div>
 
               <div className="map-address">
                 <div>
-                  <strong>Silungkang Music</strong>
-                  <p>Jl. Permindo No.36, Padang Barat, Padang</p>
+                  <strong>{storeName}</strong>
+                  <p>{storeAddress}</p>
                 </div>
                 <a
-                  href={STORE_MAPS_URL}
+                  href={mapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -243,7 +266,7 @@ export default function CatalogInfoSections({ onScrollToCatalog }) {
               <p>Sen–Jum 09.00–20.00 · Sabtu 09.00–21.00 · Minggu 10.00–18.00</p>
             </div>
             <a
-              href={buildGeneralWhatsAppUrl()}
+              href={buildGeneralWhatsAppUrl(undefined, storeSettings)}
               target="_blank"
               rel="noopener noreferrer"
             >

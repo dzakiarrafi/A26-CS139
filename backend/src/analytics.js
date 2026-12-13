@@ -484,17 +484,49 @@ export function getRestockPrioritiesHandler(database = pool, mlFetcher = fetchMl
         });
       }
 
-      const { rows: weeklyRows } = await database.query(
-        `SELECT
-          t.product_id,
-          TO_CHAR(DATE_TRUNC('week', t.tanggal)::date, 'YYYY-MM-DD') AS minggu,
-          SUM(t.qty_terjual)::float AS qty_mingguan,
-          COUNT(DISTINCT t.transaction_id)::int AS frekuensi_mingguan
-        FROM transactions t
-        JOIN products p ON p.product_id = t.product_id
-        WHERE p.is_archived = FALSE
-        GROUP BY t.product_id, DATE_TRUNC('week', t.tanggal)::date`,
-      );
+      const [{ rows: weeklyRows }, { rows: overallRows }] = await Promise.all([
+        database.query(
+          `SELECT
+            t.product_id,
+            TO_CHAR(DATE_TRUNC('week', t.tanggal)::date, 'YYYY-MM-DD') AS minggu,
+            SUM(t.qty_terjual)::float AS qty_mingguan,
+            COUNT(DISTINCT t.transaction_id)::int AS frekuensi_mingguan
+          FROM transactions t
+          JOIN products p ON p.product_id = t.product_id
+          WHERE p.is_archived = FALSE
+          GROUP BY t.product_id, DATE_TRUNC('week', t.tanggal)::date`,
+        ),
+        database.query(
+          `SELECT
+            tx.product_id,
+            SUM(tx.qty_terjual)::float AS total_qty,
+            TO_CHAR(MIN(tx.tanggal)::date, 'YYYY-MM-DD') AS min_tanggal,
+            TO_CHAR(MAX(tx.tanggal)::date, 'YYYY-MM-DD') AS max_tanggal
+          FROM transactions tx
+          JOIN products p ON p.product_id = tx.product_id
+          WHERE p.is_archived = FALSE
+          GROUP BY tx.product_id`,
+        ),
+      ]);
+
+      let overallStats = null;
+      if (Array.isArray(overallRows) && overallRows.length > 0) {
+        const totalQtyByProduct = new Map();
+        let minDate = null;
+        let maxDate = null;
+        overallRows.forEach((row) => {
+          totalQtyByProduct.set(row.product_id, Number(row.total_qty || 0));
+          if (row.min_tanggal && (!minDate || row.min_tanggal < minDate)) minDate = row.min_tanggal;
+          if (row.max_tanggal && (!maxDate || row.max_tanggal > maxDate)) maxDate = row.max_tanggal;
+        });
+        if (minDate && maxDate) {
+          const totalDays = Math.max(
+            1,
+            Math.round((new Date(`${maxDate}T00:00:00Z`) - new Date(`${minDate}T00:00:00Z`)) / 86400000) + 1,
+          );
+          overallStats = { totalDays, totalQtyByProduct };
+        }
+      }
 
       // Match Streamlit's default period: first through last transaction date, inclusive.
       const { rows: salesRows } = await database.query(

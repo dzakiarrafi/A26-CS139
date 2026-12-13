@@ -36,6 +36,7 @@ export default function MobileProductDetail({
   onClose,
   onSelectProduct,
   onOpenChat,
+  storeSettings = null,
 }) {
   const [favorites, setFavorites] = useState(readStoredFavorites);
 
@@ -262,7 +263,7 @@ export default function MobileProductDetail({
 
       <div className="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-line px-4 pt-3 pb-4">
         <a
-          href={buildProductWhatsAppUrl(product)}
+          href={buildProductWhatsAppUrl(product, storeSettings)}
           target="_blank"
           rel="noopener noreferrer"
           className="relative w-full h-12 rounded-full bg-forest hover:bg-forest-hover text-white flex items-center justify-center shadow-lg transition-colors"

@@ -1,0 +1,25 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="358.4" height="268.8" viewBox="0 0 358.4 268.8" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Hero / TAMA MT1465BN Steel Snare Drum &#194;&#183; Admin" filter="url(#filter0_dd_0_34)">
+<mask id="mask0_0_34" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="34" y="50" width="298" height="160">
+<path id="Snare drum silhouette mask" d="M47.6 76.1602C55.44 61.3202 110.04 50.4002 180.88 50.1202C251.44 50.1202 308.28 59.9202 319.76 74.7602C325.36 78.4002 328.72 81.4802 328.44 88.2002L330.68 101.64L331.24 168.84C329.933 182.84 324.053 191.894 313.6 196C257.6 215.04 101.92 213.92 49 192.36C39.48 188.814 34.6266 180.974 34.44 168.84L34.16 103.04C35.0933 96.3202 35.7466 90.3468 36.12 85.1202C35.56 80.4535 39.3866 77.4668 47.6 76.1602Z" fill="white"/>
+</mask>
+<g mask="url(#mask0_0_34)">
+</g>
+</g>
+<defs>
+<filter id="filter0_dd_0_34" x="-13.0667" y="-3.73333" width="401.333" height="312.667" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dx="8.4" dy="18.6667"/>
+<feGaussianBlur stdDeviation="10.7333"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.07 0 0 0 0 0.065 0 0 0 0 0.055 0 0 0 0.22 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_34"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dx="0.933333" dy="3.73333"/>
+<feGaussianBlur stdDeviation="3.73333"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.07 0 0 0 0 0.065 0 0 0 0 0.055 0 0 0 0.12 0"/>
+<feBlend mode="normal" in2="effect1_dropShadow_0_34" result="effect2_dropShadow_0_34"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect2_dropShadow_0_34" result="shape"/>
+</filter>
+</defs>
+</svg>

@@ -86,3 +86,25 @@ ALTER TABLE chat_histories
   ADD COLUMN IF NOT EXISTS is_fallback BOOLEAN NOT NULL DEFAULT FALSE;
 
 CREATE INDEX IF NOT EXISTS idx_chat_histories_session ON chat_histories (session_id, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS users (
+  id SERIAL PRIMARY KEY,
+  username VARCHAR(50) UNIQUE NOT NULL,
+  nama VARCHAR(120) NOT NULL,
+  role VARCHAR(20) NOT NULL DEFAULT 'admin' CHECK (role IN ('admin', 'staff')),
+  password_hash TEXT NOT NULL,
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS store_settings (
+  id SMALLINT PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+  store_name VARCHAR(150) NOT NULL DEFAULT 'Silungkang Music & Sports',
+  whatsapp_number VARCHAR(30) NOT NULL DEFAULT '',
+  store_address TEXT NOT NULL DEFAULT '',
+  store_description TEXT NOT NULL DEFAULT '',
+  notify_low_stock BOOLEAN NOT NULL DEFAULT TRUE,
+  notify_new_transaction BOOLEAN NOT NULL DEFAULT TRUE,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

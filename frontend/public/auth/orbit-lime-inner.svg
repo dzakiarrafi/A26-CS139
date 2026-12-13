@@ -1,0 +1,6 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="746" height="250" viewBox="0 0 746 250" fill="none" xmlns="http://www.w3.org/2000/svg">
+<mask id="stroke0_0_36" fill="white">
+<path d="M746 125C746 194.036 579.002 250 373 250C166.998 250 0 194.036 0 125C0 55.9644 166.998 0 373 0C579.002 0 746 55.9644 746 125Z"/>
+</mask>
+<ellipse id="Hero / Lime energy orbit inner" cx="373" cy="125" rx="373" ry="125" stroke-width="4" stroke="#9FFF45" stroke-opacity="0.34" mask="url(#stroke0_0_36)"/>
+</svg>

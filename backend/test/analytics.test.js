@@ -331,3 +331,69 @@ test('getRestockPrioritiesHandler menandai fallback parsial bila ada SKU yang hi
   assert.equal(res.body.meta.model_source, 'FastAPI ML (Fallback Parsial)');
   assert.equal(res.body.data.length, 2);
 });
+
+test('getRestockPrioritiesHandler menyelaraskan usulan_stok_minimum dengan avg_daily_sales Streamlit tanpa mengubah fitur ML', async () => {
+  const products = [
+    {
+      product_id: 'PRD-016',
+      nama_produk_standar: 'Spull Speaker',
+      kategori: 'Aksesoris & Part',
+      satuan: 'Pcs',
+      lokasi_rak: 'Etalase-3',
+      harga_jual_standar: 80000,
+      stok_tersedia: 5,
+      stok_minimum: 5,
+    },
+  ];
+  const weeklyRows = [
+    { product_id: 'PRD-016', minggu: '2026-11-02', qty_mingguan: 4, frekuensi_mingguan: 10 },
+    { product_id: 'PRD-016', minggu: '2026-11-09', qty_mingguan: 6, frekuensi_mingguan: 12 },
+    { product_id: 'PRD-016', minggu: '2026-11-16', qty_mingguan: 7, frekuensi_mingguan: 11 },
+    { product_id: 'PRD-016', minggu: '2026-11-23', qty_mingguan: 5, frekuensi_mingguan: 14 },
+  ];
+  const overallRows = [
+    {
+      product_id: 'PRD-016',
+      total_qty: 22,
+      min_tanggal: '2026-10-28',
+      max_tanggal: '2026-11-27',
+    },
+  ];
+
+  const [directFeature] = buildSkuMlFeatures(products, weeklyRows, {
+    totalDays: 31,
+    totalQtyByProduct: new Map([['PRD-016', 22]]),
+  });
+  assert.equal(directFeature.usulan_stok_minimum, 10);
+  assert.equal(directFeature.sales_velocity, 0.73);
+
+  const mockDb = {
+    async query(sql) {
+      if (sql.includes('FROM products') && !sql.includes('JOIN')) {
+        return { rows: products };
+      }
+      if (sql.includes('FROM transactions tx')) {
+        return { rows: overallRows };
+      }
+      if (sql.includes('FROM transactions t')) {
+        return { rows: weeklyRows };
+      }
+      return { rows: [] };
+    },
+  };
+
+  let capturedPayload = null;
+  const res = createResponse();
+  await getRestockPrioritiesHandler(mockDb, async (items) => {
+    capturedPayload = items;
+    return new Map([
+      ['PRD-016', { prioritas_restock: 'Tinggi', probabilitas: { Tinggi: 99, Sedang: 1, Rendah: 0 } }],
+    ]);
+  })({ query: { sort_by: 'days_of_supply', order: 'asc' } }, res, (err) => {
+    throw err;
+  });
+
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.data[0].usulan_stok_minimum, 10);
+  assert.equal(capturedPayload[0].sales_velocity, Number((22 / 30).toFixed(4)));
+});

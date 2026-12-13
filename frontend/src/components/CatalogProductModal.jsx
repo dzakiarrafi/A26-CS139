@@ -23,6 +23,7 @@ function DesktopProductModal({
   onClose,
   onSelectProduct,
   onOpenChat,
+  storeSettings = null,
 }) {
   const dialogRef = useRef(null);
   const scrollAreaRef = useRef(null);
@@ -206,7 +207,7 @@ function DesktopProductModal({
                         alt=""
                       />
                       <a
-                        href={buildProductWhatsAppUrl(product)}
+                        href={buildProductWhatsAppUrl(product, storeSettings)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="catalog-cta"
@@ -341,6 +342,7 @@ export default function CatalogProductModal({
   onClose,
   onSelectProduct,
   onOpenChat,
+  storeSettings = null,
 }) {
   const [isDesktop, setIsDesktop] = useState(() => (
     typeof window !== 'undefined'
@@ -413,6 +415,7 @@ export default function CatalogProductModal({
         onClose={onClose}
         onSelectProduct={onSelectProduct}
         onOpenChat={onOpenChat}
+        storeSettings={storeSettings}
       />
     );
   }
@@ -427,6 +430,7 @@ export default function CatalogProductModal({
       onClose={onClose}
       onSelectProduct={onSelectProduct}
       onOpenChat={onOpenChat}
+      storeSettings={storeSettings}
     />
   );
 }
