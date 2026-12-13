@@ -187,6 +187,28 @@ export const restockPriorityQuerySchema = Joi.object({
   order: Joi.string().valid('asc', 'desc').default('asc'),
 });
 
+export const loginSchema = Joi.object({
+  username: Joi.string().trim().min(3).max(50).required(),
+  password: Joi.string().min(6).max(100).required(),
+});
+
+export const changePasswordSchema = Joi.object({
+  current_password: Joi.string().min(6).max(100).required(),
+  new_password: Joi.string().min(6).max(100).required(),
+  confirm_password: Joi.string().valid(Joi.ref('new_password')).required().messages({
+    'any.only': 'Konfirmasi kata sandi tidak cocok',
+  }),
+});
+
+export const updateSettingsSchema = Joi.object({
+  store_name: Joi.string().trim().min(2).max(150).required(),
+  whatsapp_number: Joi.string().trim().max(30).allow('', null).default(''),
+  store_address: Joi.string().trim().max(300).allow('', null).default(''),
+  store_description: Joi.string().trim().max(1000).allow('', null).default(''),
+  notify_low_stock: Joi.boolean().default(true),
+  notify_new_transaction: Joi.boolean().default(true),
+});
+
 export const csvTransactionRowSchema = Joi.object({
   transaction_id: Joi.string().trim().pattern(TRANSACTION_ID_PATTERN).required(),
   tanggal: Joi.string().pattern(ISO_DATE_PATTERN).required(),

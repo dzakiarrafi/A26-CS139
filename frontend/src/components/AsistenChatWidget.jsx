@@ -46,6 +46,7 @@ export default function AsistenChatWidget({
   onOpenChange,
   product = null,
   hideMobileLauncher = false,
+  storeSettings = null,
 }) {
   const [internalOpen, setInternalOpen] = useState(false);
   const [greeting, setGreeting] = useState(true);
@@ -271,7 +272,7 @@ export default function AsistenChatWidget({
                                 Lihat Detail
                               </Link>
                               <a
-                                href={buildProductWhatsAppUrl(item)}
+                                href={buildProductWhatsAppUrl(item, storeSettings)}
                                 target="_blank"
                                 rel="noopener noreferrer"
                               >
@@ -298,14 +299,16 @@ export default function AsistenChatWidget({
                       <a
                         href={
                           msg.whatsappCta.url
-                          || (product ? buildProductWhatsAppUrl(product) : buildGeneralWhatsAppUrl())
+                          || (product
+                            ? buildProductWhatsAppUrl(product, storeSettings)
+                            : buildGeneralWhatsAppUrl(undefined, storeSettings))
                         }
                         target="_blank"
                         rel="noopener noreferrer"
                       >
                         {msg.whatsappCta.label || (msg.isFallbackReply
                           ? 'Hubungi WA ↗'
-                          : `Chat WhatsApp (${STORE_WHATSAPP_DISPLAY}) ↗`)}
+                          : `Chat WhatsApp (${storeSettings?.whatsapp_number?.trim() || STORE_WHATSAPP_DISPLAY}) ↗`)}
                       </a>
                     </div>
                   )}
@@ -348,7 +351,9 @@ export default function AsistenChatWidget({
                     Cek Katalog
                   </Link>
                   <a
-                    href={product ? buildProductWhatsAppUrl(product) : buildGeneralWhatsAppUrl()}
+                    href={product
+                      ? buildProductWhatsAppUrl(product, storeSettings)
+                      : buildGeneralWhatsAppUrl(undefined, storeSettings)}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
@@ -377,7 +382,9 @@ export default function AsistenChatWidget({
                 <Send size={18} />
               </button>
             </div>
-            <small>Konfirmasi stok dan harga langsung ke Silungkang Musik Padang</small>
+            <small>
+              Konfirmasi stok dan harga langsung ke {storeSettings?.store_name?.trim() || 'Silungkang Musik Padang'}
+            </small>
           </form>
         </section>
       )}

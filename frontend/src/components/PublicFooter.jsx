@@ -8,7 +8,8 @@ const FOOTER_LINKS = [
   { id: 'tentang-kami', label: 'Tentang Kami' },
 ];
 
-export default function PublicFooter() {
+export default function PublicFooter({ storeSettings = null }) {
+  const storeName = storeSettings?.store_name?.trim() || 'Silungkang Musik';
   return (
     <footer className="catalog-footer">
       <div className="catalog-container">
@@ -25,10 +26,11 @@ export default function PublicFooter() {
                 {item.label}
               </Link>
             ))}
+            <Link to="/admin/products">Portal Staf</Link>
           </nav>
         </div>
         <div className="footer-bottom">
-          <span>© 2026 Silungkang Musik. Hak cipta dilindungi.</span>
+          <span>© 2026 {storeName}. Hak cipta dilindungi.</span>
           <span>Padang, Indonesia</span>
         </div>
       </div>

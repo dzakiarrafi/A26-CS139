@@ -13,6 +13,7 @@ const MOBILE_CATEGORIES = [
 export default function CatalogHero({
   onSelectCategory,
   onScrollToCatalog,
+  storeSettings = null,
 }) {
   return (
     <>
@@ -129,7 +130,7 @@ export default function CatalogHero({
           <img className="hero-shadow hero-shadow-three" src={CATALOG_ASSETS.heroShadowShoeSoft} alt="" />
           <img className="hero-shadow hero-shadow-four" src={CATALOG_ASSETS.heroShadowShoeClose} alt="" />
           <img className="hero-guitar" src={CATALOG_ASSETS.heroGuitar} alt="" />
-          <img className="hero-shoe" src={CATALOG_ASSETS.heroShoe} alt="" />
+          <img className="hero-drum" src={CATALOG_ASSETS.heroDrum} alt="" />
         </div>
 
         <div className="hero-copy">
@@ -140,9 +141,15 @@ export default function CatalogHero({
             Satu Tempat.
           </h1>
           <p className="hero-description">
-            Temukan beragam perlengkapan musik
-            <br className="desktop-break" />
-            {' '}dan olahraga berkualitas dalam satu toko.
+            {storeSettings?.store_description?.trim() ? (
+              storeSettings.store_description.trim()
+            ) : (
+              <>
+                Temukan beragam perlengkapan musik
+                <br className="desktop-break" />
+                {' '}dan olahraga berkualitas dalam satu toko.
+              </>
+            )}
           </p>
           <button
             type="button"
