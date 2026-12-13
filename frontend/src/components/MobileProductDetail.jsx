@@ -1,10 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowUpRight,
   ChevronLeft,
   ChevronRight,
-  Heart,
   Loader2,
   MessageCircle,
   Package,
@@ -17,17 +16,6 @@ import {
   getPublicStockLabel,
 } from '../utils/catalogAssets';
 
-const FAVORITES_STORAGE_KEY = 'silungkang_favorites';
-
-function readStoredFavorites() {
-  try {
-    const raw = localStorage.getItem(FAVORITES_STORAGE_KEY);
-    return raw ? JSON.parse(raw) : [];
-  } catch {
-    return [];
-  }
-}
-
 export default function MobileProductDetail({
   product,
   related = [],
@@ -38,8 +26,6 @@ export default function MobileProductDetail({
   onOpenChat,
   storeSettings = null,
 }) {
-  const [favorites, setFavorites] = useState(readStoredFavorites);
-
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -47,20 +33,6 @@ export default function MobileProductDetail({
       document.body.style.overflow = previousOverflow;
     };
   }, []);
-
-  const toggleFavorite = (productId) => {
-    setFavorites((prev) => {
-      const next = prev.includes(productId)
-        ? prev.filter((id) => id !== productId)
-        : [...prev, productId];
-      try {
-        localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(next));
-      } catch {
-        return next;
-      }
-      return next;
-    });
-  };
 
   if (loading) {
     return (
@@ -90,7 +62,6 @@ export default function MobileProductDetail({
 
   const imgSrc = getPublicProductImage(product);
   const stockInfo = getPublicStockLabel(product);
-  const isFav = favorites.includes(product.product_id);
   const relatedItems = related.slice(0, 4);
 
   return (
@@ -111,7 +82,7 @@ export default function MobileProductDetail({
 
         <Link to="/" onClick={onClose} aria-label="Silungkang Music & Sports">
           <img
-            src="/inventory/brand.png"
+            src="/catalog/brand-logo-dark.svg"
             alt="Silungkang Music & Sports"
             className="h-8 w-auto object-contain"
           />
@@ -128,18 +99,6 @@ export default function MobileProductDetail({
               <MessageCircle className="w-5 h-5" />
             </button>
           )}
-          <button
-            type="button"
-            onClick={() => toggleFavorite(product.product_id)}
-            aria-label={isFav ? 'Hapus dari favorit' : 'Simpan ke favorit'}
-            className="w-9 h-9 rounded-full flex items-center justify-center cursor-pointer"
-          >
-            <Heart
-              className={`w-5 h-5 transition-colors ${
-                isFav ? 'fill-favorite text-favorite' : 'text-favorite'
-              }`}
-            />
-          </button>
         </div>
       </header>
 

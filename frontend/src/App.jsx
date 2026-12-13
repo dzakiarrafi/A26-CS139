@@ -5,7 +5,6 @@ import AdminLayout from './layouts/AdminLayout';
 import AnalyticsPage from './pages/AnalyticsPage';
 import CatalogPage from './pages/CatalogPage';
 import LoginPage from './pages/LoginPage';
-import PlaceholderPage from './pages/PlaceholderPage';
 import ProductsPage from './pages/ProductsPage';
 import SalesPage from './pages/SalesPage';
 import SettingsPage from './pages/SettingsPage';
@@ -23,16 +22,8 @@ export default function App() {
           <Route path="/login" element={<Navigate to="/admin/login" replace />} />
           <Route element={<ProtectedRoute />}>
             <Route path="/admin" element={<AdminLayout />}>
-              <Route index element={<Navigate to="/admin/products" replace />} />
-              <Route
-                path="dashboard"
-                element={(
-                  <PlaceholderPage
-                    title="Dashboard"
-                    description="Ringkasan penjualan, stok menipis, dan transaksi terbaru (integrasi Cycle 2–3)."
-                  />
-                )}
-              />
+              <Route index element={<Navigate to="/admin/analytics/sales" replace />} />
+              <Route path="dashboard" element={<Navigate to="/admin/analytics/sales" replace />} />
               <Route path="products" element={<ProductsPage />} />
               <Route path="stock" element={<StockPage />} />
               <Route path="sales" element={<SalesPage />} />

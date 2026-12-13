@@ -94,7 +94,7 @@ export default function PublicNavbar({
             className="shrink-0 flex items-center"
           >
             <img
-              src="/inventory/brand.png"
+              src="/catalog/brand-logo-dark.svg"
               alt="Silungkang Music & Sports"
               className="h-9 w-auto object-contain"
             />

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { RotateCcw, Send, Sparkles, X } from 'lucide-react';
 import { formatRupiah } from '../services/productsApi';
 import {
+  getChatHistory,
   getOrCreateSessionId,
   resetSessionId,
   sendChatMessage,
@@ -21,6 +22,19 @@ const QUICK_PROMPTS = [
   'Cara pesan & konfirmasi via WhatsApp',
   'Alamat toko & jam operasional Padang',
 ];
+
+function renderInlineFormatting(text) {
+  const parts = String(text || '').split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      return <strong key={idx}>{part.slice(2, -2)}</strong>;
+    }
+    if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
+      return <em key={idx}>{part.slice(1, -1)}</em>;
+    }
+    return part;
+  });
+}
 
 function createWelcomeMessage(product) {
   if (product) {
@@ -80,6 +94,45 @@ export default function AsistenChatWidget({
       inputRef.current?.focus();
     }
   }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen || currentProductId) return undefined;
+    let active = true;
+    const reqVersion = requestVersionRef.current;
+
+    async function hydrateHistory() {
+      try {
+        const res = await getChatHistory(sessionId, 30);
+        if (!active || reqVersion !== requestVersionRef.current) return;
+        const rows = Array.isArray(res?.data?.messages) ? res.data.messages : [];
+        if (rows.length === 0) return;
+        const mapped = rows.map((row) => ({
+          id: `hist-${row.id}`,
+          role: row.role,
+          badge: row.role === 'assistant'
+            ? row.is_out_of_context
+              ? 'Di Luar Konteks'
+              : row.intent
+                ? `Intent: ${row.intent}`
+                : 'Asisten Katalog'
+            : undefined,
+          isOutOfContext: Boolean(row.is_out_of_context),
+          isFallbackReply: Boolean(row.is_fallback),
+          content: row.content,
+          products: [],
+          whatsappCta: row.is_fallback ? { show: true } : null,
+        }));
+        setMessages((prev) => (prev.length <= 1 ? [prev[0], ...mapped] : prev));
+      } catch {
+        // Ignore history hydration errors on initial load.
+      }
+    }
+
+    hydrateHistory();
+    return () => {
+      active = false;
+    };
+  }, [isOpen, currentProductId, sessionId]);
 
   useEffect(() => {
     if (isOpen && listRef.current) {
@@ -240,7 +293,7 @@ export default function AsistenChatWidget({
                   className={`chat-answer ${msg.isOutOfContext ? 'is-ooc' : ''}`}
                 >
                   {msg.badge && <small>{msg.badge}</small>}
-                  <p>{msg.content}</p>
+                  <p>{renderInlineFormatting(msg.content)}</p>
 
                   {msg.products?.length > 0 && (
                     <div className="chat-product-list">

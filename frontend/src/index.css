@@ -165,6 +165,20 @@ body {
 .inventory-pagination button:first-child, .inventory-pagination button:last-child { min-width: 102px; }
 .inventory-pagination button:disabled { background: #e9eff2; color: #51646e; opacity: 1; }
 .inventory-pagination button:not(:disabled):not(.bg-forest):hover { background: var(--color-motif-green); }
+.inventory-card .inventory-pagination select.page-size-select {
+  width: 58px;
+  min-width: 58px;
+  flex: 0 0 auto;
+  height: 30px;
+  padding: 0 6px;
+  border-radius: 8px;
+  border: 1px solid var(--color-line);
+  background: white;
+  color: #182c36;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
 .inventory-card > div:not(:first-child):not(.inventory-scroll):not(.inventory-pagination) { margin-top: 20px; }
 .inventory-dialog { background: rgb(24 44 54 / 50%); }
 .inventory-dialog > div { width: min(100%,608px); max-width: none; border-radius: 24px; padding: 24px 32px 32px; border: 0; box-shadow: none; max-height: calc(100dvh - 32px); }

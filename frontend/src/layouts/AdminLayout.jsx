@@ -4,7 +4,6 @@ import {
   Archive,
   ChevronDown,
   ExternalLink,
-  LayoutDashboard,
   LineChart,
   LogOut,
   Menu,
@@ -22,7 +21,6 @@ function getInitials(name) {
 }
 
 const NAV_MENU = [
-  { to: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/admin/products', label: 'Produk', icon: Package },
   { to: '/admin/stock', label: 'Stok', icon: Archive },
   { to: '/admin/sales', label: 'Penjualan', icon: Receipt },
@@ -74,7 +72,7 @@ export default function AdminLayout() {
     <div className="admin-nav flex flex-col h-full">
       <div className="nav-sections">
         <div className="nav-brand flex items-center justify-between">
-          <img src="/inventory/brand.png" alt="Silungkang Music & Sports" width="198" height="44" />
+          <img src="/catalog/brand-logo-dark.svg" alt="Silungkang Music & Sports" width="198" height="44" />
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
@@ -89,22 +87,7 @@ export default function AdminLayout() {
           <p className="px-3 text-[11px] font-semibold tracking-wider text-muted uppercase mb-2">
             Menu
           </p>
-          {NAV_MENU.map((item) => {
-            const Icon = item.icon;
-            return (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                onClick={() => setSidebarOpen(false)}
-                className={navLinkClass}
-              >
-                <Icon className="w-4 h-4 shrink-0" />
-                <span>{item.label}</span>
-              </NavLink>
-            );
-          })}
-
-          <div className="nav-tree">
+          <div className="nav-tree mb-2">
             <button
               type="button"
               onClick={() => setAnalyticsOpen((prev) => !prev)}
@@ -140,6 +123,21 @@ export default function AdminLayout() {
               </div>
             )}
           </div>
+
+          {NAV_MENU.map((item) => {
+            const Icon = item.icon;
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                onClick={() => setSidebarOpen(false)}
+                className={navLinkClass}
+              >
+                <Icon className="w-4 h-4 shrink-0" />
+                <span>{item.label}</span>
+              </NavLink>
+            );
+          })}
         </div>
 
         <div className="nav-group nav-secondary">
@@ -212,7 +210,7 @@ export default function AdminLayout() {
       <div className="admin-workspace flex-1 flex flex-col min-w-0">
         <header className="lg:hidden flex items-center justify-between px-4 py-3 border-b border-line bg-soft-green">
           <div>
-            <img src="/inventory/brand.png" width="145" height="33" alt="Silungkang Music & Sports" />
+            <img src="/catalog/brand-logo-dark.svg" width="145" height="33" alt="Silungkang Music & Sports" />
           </div>
           <button
             type="button"

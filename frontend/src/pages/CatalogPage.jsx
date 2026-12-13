@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useMatch, useNavigate } from 'react-router-dom';
-import { ArrowDown, ArrowUpRight, Heart, Loader2, Package, Search, X } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Loader2, Package, Search, X } from 'lucide-react';
 import AsistenChatWidget from '../components/AsistenChatWidget';
 import CatalogHero from '../components/CatalogHero';
 import CatalogInfoSections from '../components/CatalogInfoSections';
@@ -47,15 +47,6 @@ export default function CatalogPage() {
   const [chatOpen, setChatOpen] = useState(false);
   const [chatProduct, setChatProduct] = useState(null);
   const [storeSettings, setStoreSettings] = useState(null);
-
-  const [favorites, setFavorites] = useState(() => {
-    try {
-      const saved = localStorage.getItem('silungkang_favorites');
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -128,20 +119,6 @@ export default function CatalogPage() {
   useEffect(() => {
     fetchCatalog();
   }, [fetchCatalog]);
-
-  const toggleFavorite = (productId) => {
-    setFavorites((prev) => {
-      const next = prev.includes(productId)
-        ? prev.filter((id) => id !== productId)
-        : [...prev, productId];
-      try {
-        localStorage.setItem('silungkang_favorites', JSON.stringify(next));
-      } catch {
-        return next;
-      }
-      return next;
-    });
-  };
 
   const scrollToCatalog = () => {
     const target = document.getElementById('katalog');
@@ -291,7 +268,6 @@ export default function CatalogPage() {
               >
                 {featured.map((item) => {
                   const imgSrc = getPublicProductImage(item);
-                  const isFav = favorites.includes(item.product_id);
                   return (
                     <article className="featured-card" key={item.product_id}>
                       <button
@@ -316,20 +292,6 @@ export default function CatalogPage() {
                           {item.alias_utama_buku || item.nama_produk_standar}
                         </span>
                         <strong>{formatRupiah(item.harga_jual_standar)}</strong>
-                      </button>
-
-                      <button
-                        type="button"
-                        className={`catalog-heart ${isFav ? 'is-saved' : ''}`}
-                        aria-label={`${isFav ? 'Hapus' : 'Simpan'} ${item.nama_produk_standar} ${isFav ? 'dari' : 'ke'} favorit`}
-                        aria-pressed={isFav}
-                        onClick={() => toggleFavorite(item.product_id)}
-                      >
-                        <Heart
-                          size={18}
-                          fill={isFav ? 'currentColor' : 'none'}
-                          strokeWidth={2}
-                        />
                       </button>
                     </article>
                   );
@@ -406,8 +368,6 @@ export default function CatalogPage() {
                       key={product.product_id}
                       variant="mobile"
                       product={product}
-                      isFavorite={favorites.includes(product.product_id)}
-                      onToggleFavorite={toggleFavorite}
                       onOpenProduct={openProduct}
                     />
                   ))}
@@ -529,8 +489,6 @@ export default function CatalogPage() {
                     key={product.product_id}
                     variant="desktop"
                     product={product}
-                    isFavorite={favorites.includes(product.product_id)}
-                    onToggleFavorite={toggleFavorite}
                     onOpenProduct={openProduct}
                   />
                 ))}

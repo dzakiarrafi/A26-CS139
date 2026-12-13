@@ -26,7 +26,7 @@ export default function PublicFooter({ storeSettings = null }) {
                 {item.label}
               </Link>
             ))}
-            <Link to="/admin/products">Portal Staf</Link>
+            <Link to="/admin/analytics/sales">Portal Staf</Link>
           </nav>
         </div>
         <div className="footer-bottom">

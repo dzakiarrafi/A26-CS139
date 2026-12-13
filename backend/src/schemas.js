@@ -192,6 +192,23 @@ export const loginSchema = Joi.object({
   password: Joi.string().min(6).max(100).required(),
 });
 
+export const chatRequestSchema = Joi.object({
+  session_id: Joi.string().trim().min(8).max(100).required(),
+  message: Joi.string().trim().min(1).max(500).required().messages({
+    'string.empty': 'Pesan tidak boleh kosong',
+    'string.max': 'Pesan maksimal 500 karakter',
+  }),
+  product_id: Joi.string().trim().pattern(PRODUCT_ID_PATTERN).optional().allow(null, ''),
+});
+
+export const chatHistoryParamSchema = Joi.object({
+  session_id: Joi.string().trim().min(8).max(100).required(),
+});
+
+export const chatHistoryQuerySchema = Joi.object({
+  limit: Joi.number().integer().min(1).max(100).default(50),
+});
+
 export const changePasswordSchema = Joi.object({
   current_password: Joi.string().min(6).max(100).required(),
   new_password: Joi.string().min(6).max(100).required(),

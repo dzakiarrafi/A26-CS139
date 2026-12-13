@@ -42,6 +42,7 @@ export default function SalesPage() {
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(8);
 
   const [saleModalOpen, setSaleModalOpen] = useState(false);
   const [paymentModal, setPaymentModal] = useState({ open: false, transaction: null });
@@ -81,7 +82,7 @@ export default function SalesPage() {
         start_date: startDate,
         end_date: endDate,
         page,
-        limit: 8,
+        limit: pageSize,
       });
       if (version !== requestVersion.current) return;
       if (page > (res.meta?.total_pages || 1)) {
@@ -89,14 +90,14 @@ export default function SalesPage() {
         return;
       }
       setTransactions(res.data || []);
-      setMeta(res.meta || { page: 1, limit: 8, total: 0, total_pages: 1 });
+      setMeta(res.meta || { page: 1, limit: pageSize, total: 0, total_pages: 1 });
     } catch (err) {
       if (version !== requestVersion.current) return;
       setError(extractErrorMessage(err, 'Gagal memuat riwayat transaksi'));
     } finally {
       if (version === requestVersion.current) setLoading(false);
     }
-  }, [search, metodeBayar, statusPembayaran, startDate, endDate, page]);
+  }, [search, metodeBayar, statusPembayaran, startDate, endDate, page, pageSize]);
 
   useEffect(() => {
     fetchProductsList();
@@ -344,9 +345,27 @@ export default function SalesPage() {
 
         {/* Pagination */}
         <div className="inventory-pagination flex flex-wrap items-center justify-between gap-3 text-xs text-muted">
-          <span>
-            Menampilkan {startItem}–{endItem} dari {meta.total} transaksi
-          </span>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <label className="inline-flex items-center gap-1.5">
+              <span>Tampilkan</span>
+              <select
+                aria-label="Jumlah baris per halaman"
+                value={pageSize}
+                onChange={(e) => {
+                  setPageSize(Number(e.target.value));
+                  setPage(1);
+                }}
+                className="page-size-select focus:outline-none focus:border-forest"
+              >
+                {[8, 15, 25, 50, 100].map((size) => (
+                  <option key={size} value={size}>{size}</option>
+                ))}
+              </select>
+            </label>
+            <span>
+              Menampilkan {startItem}–{endItem} dari {meta.total} transaksi
+            </span>
+          </div>
           <div className="flex items-center">
             <button
               type="button"

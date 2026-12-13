@@ -29,7 +29,7 @@ export default function LoginPage() {
     && fromPath.startsWith('/admin')
     && fromPath !== '/admin/login'
     ? `${fromPath}${location.state?.from?.search || ''}`
-    : '/admin/products';
+    : '/admin/analytics/sales';
 
   useEffect(() => {
     if (sessionExpired) {
