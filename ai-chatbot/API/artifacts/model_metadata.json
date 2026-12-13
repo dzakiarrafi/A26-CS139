@@ -1,0 +1,65 @@
+{
+  "model_name": "TF-IDF + Logistic Regression",
+  "accuracy": 1.0,
+  "macro_f1": 1.0,
+  "classes": [
+    "keluhan",
+    "lainnya",
+    "pemesanan",
+    "tanya_produk"
+  ],
+  "train_samples": 500,
+  "test_samples": 125,
+  "comparison": [
+    {
+      "model": "TF-IDF + Logistic Regression",
+      "accuracy": 1.0,
+      "macro_f1": 1.0
+    },
+    {
+      "model": "TF-IDF + Linear SVM",
+      "accuracy": 1.0,
+      "macro_f1": 1.0
+    }
+  ],
+  "classification_report": {
+    "keluhan": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 40.0
+    },
+    "lainnya": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "pemesanan": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 40.0
+    },
+    "tanya_produk": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 41.0
+    },
+    "accuracy": 1.0,
+    "macro avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 125.0
+    },
+    "weighted avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 125.0
+    }
+  },
+  "trained_at": "2026-12-13T08:20:04.459381+00:00"
+}

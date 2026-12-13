@@ -1,0 +1,21 @@
+# Environment secrets
+.env
+.env.local
+.env.production
+!.env.example
+
+# Python / Virtualenvs / Test caches
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Local ChromaDB & HuggingFace model caches
+API/chroma_catalog_db/
+chroma_catalog_db/
+API/.model_cache/
+.model_cache/
+
+# Deployment archives
+*.zip
