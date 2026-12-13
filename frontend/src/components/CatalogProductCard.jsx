@@ -1,4 +1,4 @@
-import { Heart, Package } from 'lucide-react';
+import { Package } from 'lucide-react';
 import { formatRupiah } from '../services/productsApi';
 import {
   getCatalogCategoryLabel,
@@ -16,8 +16,6 @@ function getStockClassName(product) {
 
 export default function CatalogProductCard({
   product,
-  isFavorite,
-  onToggleFavorite,
   onOpenProduct,
   variant = 'desktop',
 }) {
@@ -29,19 +27,6 @@ export default function CatalogProductCard({
     return (
       <article className="group rounded-2xl bg-white border border-line/80 p-2.5 shadow-[0_4px_18px_rgba(23,59,38,0.05)] flex flex-col">
         <div className="relative rounded-xl bg-[#F4F6F7] h-36 flex items-center justify-center p-3 overflow-hidden">
-          <button
-            type="button"
-            onClick={() => onToggleFavorite(product.product_id)}
-            aria-label={isFavorite ? 'Hapus dari favorit' : 'Simpan ke favorit'}
-            className="absolute top-2 right-2 w-7 h-7 rounded-full bg-white flex items-center justify-center shadow-xs cursor-pointer z-10"
-          >
-            <Heart
-              className={`w-3.5 h-3.5 ${
-                isFavorite ? 'fill-favorite text-favorite' : 'text-forest/70'
-              }`}
-            />
-          </button>
-
           <button
             type="button"
             onClick={() => onOpenProduct(product)}
@@ -111,26 +96,6 @@ export default function CatalogProductCard({
         </button>
 
         <span className="photo-category">{categoryLabel}</span>
-
-        <button
-          type="button"
-          className={`catalog-heart ${isFavorite ? 'is-saved' : ''}`}
-          aria-label={`${isFavorite ? 'Hapus' : 'Simpan'} ${product.nama_produk_standar} ${isFavorite ? 'dari' : 'ke'} favorit`}
-          aria-pressed={isFavorite}
-          onClick={() => onToggleFavorite(product.product_id)}
-        >
-          <Heart
-            size={18}
-            fill={isFavorite ? 'currentColor' : 'none'}
-            strokeWidth={2}
-          />
-        </button>
-
-        <div className="photo-indicators" aria-hidden="true">
-          <span />
-          <span />
-          <span />
-        </div>
       </div>
 
       <div className="product-card-copy">

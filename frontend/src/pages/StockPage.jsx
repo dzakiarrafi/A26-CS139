@@ -33,6 +33,7 @@ export default function StockPage() {
   const [search, setSearch] = useState('');
   const [statusStok, setStatusStok] = useState('');
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(6);
 
   const [openMenuId, setOpenMenuId] = useState(null);
   const [stockModal, setStockModal] = useState({ open: false, mode: 'in', product: null });
@@ -92,7 +93,7 @@ export default function StockPage() {
         sort_by: 'stok_tersedia',
         order: 'asc',
         page,
-        limit: 6,
+        limit: pageSize,
       });
       if (version !== requestVersion.current) return;
       if (page > (pagedRes.meta?.total_pages || 1)) {
@@ -100,14 +101,14 @@ export default function StockPage() {
         return;
       }
       setProducts(pagedRes.data || []);
-      setMeta(pagedRes.meta || { page: 1, limit: 6, total: 0, total_pages: 1 });
+      setMeta(pagedRes.meta || { page: 1, limit: pageSize, total: 0, total_pages: 1 });
     } catch (err) {
       if (version !== requestVersion.current) return;
       setError(extractErrorMessage(err, 'Gagal memuat daftar stok'));
     } finally {
       if (version === requestVersion.current) setLoading(false);
     }
-  }, [search, statusStok, page]);
+  }, [search, statusStok, page, pageSize]);
 
   useEffect(() => {
     fetchAllActive();
@@ -326,9 +327,27 @@ export default function StockPage() {
 
         {/* Pagination */}
         <div className="inventory-pagination flex flex-wrap items-center justify-between gap-3 text-xs text-muted">
-          <span>
-            Menampilkan {startItem}–{endItem} dari {meta.total} produk
-          </span>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <label className="inline-flex items-center gap-1.5">
+              <span>Tampilkan</span>
+              <select
+                aria-label="Jumlah baris per halaman"
+                value={pageSize}
+                onChange={(e) => {
+                  setPageSize(Number(e.target.value));
+                  setPage(1);
+                }}
+                className="page-size-select focus:outline-none focus:border-forest"
+              >
+                {[6, 10, 20, 50, 100].map((size) => (
+                  <option key={size} value={size}>{size}</option>
+                ))}
+              </select>
+            </label>
+            <span>
+              Menampilkan {startItem}–{endItem} dari {meta.total} produk
+            </span>
+          </div>
 
           <div className="flex items-center gap-1.5">
             <button
