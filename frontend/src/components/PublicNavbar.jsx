@@ -95,7 +95,7 @@ export default function PublicNavbar({
           >
             <img
               src="/catalog/brand-logo-dark.svg"
-              alt="Silungkang Music & Sports"
+              alt="Silungkang Musik"
               className="h-9 w-auto object-contain"
             />
           </Link>
@@ -176,7 +176,7 @@ export default function PublicNavbar({
           <img
             className="catalog-logo"
             src={CATALOG_ASSETS.logoDark}
-            alt="Silungkang Music & Sports"
+            alt="Silungkang Musik"
           />
         </Link>
 

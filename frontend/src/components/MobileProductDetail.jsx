@@ -80,10 +80,10 @@ export default function MobileProductDetail({
           <ChevronLeft className="w-5 h-5" />
         </button>
 
-        <Link to="/" onClick={onClose} aria-label="Silungkang Music & Sports">
+        <Link to="/" onClick={onClose} aria-label="Silungkang Musik">
           <img
             src="/catalog/brand-logo-dark.svg"
-            alt="Silungkang Music & Sports"
+            alt="Silungkang Musik"
             className="h-8 w-auto object-contain"
           />
         </Link>

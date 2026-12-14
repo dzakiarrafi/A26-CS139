@@ -109,6 +109,7 @@ export default function AsistenChatWidget({
         const mapped = rows.map((row) => ({
           id: `hist-${row.id}`,
           role: row.role,
+          intent: row.intent || null,
           badge: row.role === 'assistant'
             ? row.is_out_of_context
               ? 'Di Luar Konteks'
@@ -188,6 +189,7 @@ export default function AsistenChatWidget({
         {
           id: `a-${Date.now()}`,
           role: 'assistant',
+          intent: payload.intent || null,
           badge,
           isOutOfContext: Boolean(payload.is_out_of_context),
           isFallbackReply: Boolean(payload.is_fallback),
@@ -287,6 +289,8 @@ export default function AsistenChatWidget({
                 );
               }
 
+              const visibleProducts = msg.intent === 'keluhan' ? [] : (msg.products || []);
+
               return (
                 <div
                   key={msg.id}
@@ -295,9 +299,9 @@ export default function AsistenChatWidget({
                   {msg.badge && <small>{msg.badge}</small>}
                   <p>{renderInlineFormatting(msg.content)}</p>
 
-                  {msg.products?.length > 0 && (
+                  {visibleProducts.length > 0 && (
                     <div className="chat-product-list">
-                      {msg.products.map((item) => {
+                      {visibleProducts.map((item) => {
                         const qty = Number(item.stok_tersedia ?? 0);
                         return (
                           <div key={item.product_id} className="chat-product-card">
@@ -338,7 +342,7 @@ export default function AsistenChatWidget({
                     </div>
                   )}
 
-                  {msg.whatsappCta?.show && msg.products?.length === 0 && (
+                  {msg.whatsappCta?.show && visibleProducts.length === 0 && (
                     <div className="chat-fallback">
                       {msg.isFallbackReply && (
                         <Link

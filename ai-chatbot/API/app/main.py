@@ -332,18 +332,18 @@ def create_app() -> FastAPI:
 
         # 5. Ordering or Complaint intents -> route smoothly to WhatsApp PIC
         if decision.intent in {"pemesanan", "keluhan"}:
-            retrieved = rag_svc.retrieve(
-                query=payload.message,
-                top_k=2,
-                product_id=effective_product_id,
-                products_context=payload.products_context,
-                min_score=0.22,
-            )
-            matched_products = [item.product for item in retrieved]
-            if not matched_products and effective_last_product is not None and not mentions_different_product(payload.message, effective_last_product):
-                matched_products = [effective_last_product]
-
             if decision.intent == "pemesanan":
+                retrieved = rag_svc.retrieve(
+                    query=payload.message,
+                    top_k=2,
+                    product_id=effective_product_id,
+                    products_context=payload.products_context,
+                    min_score=0.22,
+                )
+                matched_products = [item.product for item in retrieved]
+                if not matched_products and effective_last_product is not None and not mentions_different_product(payload.message, effective_last_product):
+                    matched_products = [effective_last_product]
+
                 reply_text = (
                     "Siap! Untuk konfirmasi stok akhir, pembayaran (Tunai / Transfer Mandiri), "
                     "dan pengambilan atau pengiriman barang, silakan lanjut langsung ke WhatsApp PIC kami:"
@@ -356,6 +356,7 @@ def create_app() -> FastAPI:
                         f"{matched_products[0].nama_produk_standar} ({matched_products[0].product_id})."
                     )
             else:
+                matched_products = []
                 reply_text = (
                     "Mohon maaf atas kendala yang Anda alami. Tim kami siap membantu pengecekan "
                     "dan tindak lanjut keluhan Anda langsung melalui WhatsApp admin resmi kami:"
@@ -402,6 +403,34 @@ def create_app() -> FastAPI:
             retrieved_items=retrieved,
             history=session_mem.history,
         )
+
+        # If LLM explicitly refused the query as out-of-context, suppress irrelevant product cards
+        reply_lower = gen_result.reply.lower()
+        if (
+            "khusus membantu informasi produk" in reply_lower
+            or "di luar konteks" in reply_lower
+        ):
+            return ChatResponse(
+                session_id=payload.session_id,
+                intent="lainnya",
+                confidence=confidence,
+                is_out_of_context=True,
+                is_fallback=False,
+                reply=gen_result.reply,
+                products=[],
+                whatsapp_cta=build_whatsapp_cta(phone, show=False, label="Hubungi WA"),
+            )
+
+        # Narrow attached cards to items actually referenced by the LLM reply when unambiguous
+        if not gen_result.is_fallback and len(matched_products) > 1:
+            mentioned = [
+                item
+                for item in matched_products
+                if item.nama_produk_standar.lower() in reply_lower
+                or item.product_id.lower() in reply_lower
+            ]
+            if mentioned:
+                matched_products = mentioned
 
         wa_query = "Halo Silungkang Musik, saya ingin menanyakan ketersediaan produk."
         if matched_products:
