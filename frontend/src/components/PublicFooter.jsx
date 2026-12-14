@@ -17,7 +17,7 @@ export default function PublicFooter({ storeSettings = null }) {
           <Link to="/#beranda" aria-label="Kembali ke beranda">
             <img
               src={CATALOG_ASSETS.logoLight}
-              alt="Silungkang Music & Sports"
+              alt="Silungkang Musik"
             />
           </Link>
           <nav aria-label="Navigasi footer">

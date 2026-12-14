@@ -4,10 +4,10 @@ import { ok, run, validate } from './middleware.js';
 import { updateSettingsSchema } from './schemas.js';
 
 export const DEFAULT_STORE_SETTINGS = {
-  store_name: 'Silungkang Music & Sports',
+  store_name: 'Silungkang Musik',
   whatsapp_number: '0851-5978-5585',
   store_address: 'Jl. Permindo No. 36, Padang Barat, Padang',
-  store_description: 'Temukan beragam perlengkapan musik dan olahraga berkualitas dalam satu toko.',
+  store_description: 'Temukan beragam alat musik, audio, dan aksesoris berkualitas dalam satu toko.',
   notify_low_stock: true,
   notify_new_transaction: true,
 };

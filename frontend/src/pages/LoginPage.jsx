@@ -107,8 +107,8 @@ export default function LoginPage() {
         </div>
 
         <p className="login-hero-caption">
-          <span>{'PORTAL ADMIN  /  SILUNGKANG MUSIC '}</span>
-          <span className="login-hero-caption-dark">&amp; SPORTS</span>
+          <span>{'PORTAL ADMIN  /  SILUNGKANG '}</span>
+          <span className="login-hero-caption-dark">MUSIC</span>
         </p>
       </section>
 
@@ -118,9 +118,9 @@ export default function LoginPage() {
           <Link
             to="/"
             className="login-brand-link"
-            aria-label="Kembali ke katalog Silungkang Music & Sports"
+            aria-label="Kembali ke katalog Silungkang Musik"
           >
-            <img src="/auth/brand-logo-dark.svg" alt="Silungkang Music & Sports" />
+            <img src="/auth/brand-logo-dark.svg" alt="Silungkang Musik" />
           </Link>
 
           <div className="login-portal-badge">

@@ -164,26 +164,42 @@ OOC_PATTERNS = [
     r"\bkuis\b",
     r"\bhukum\s*fisika\b",
     r"\brelativitas\b",
+    r"\bkompor\b",
+    r"\bkulkas\b",
+    r"\bmesin\s*cuci\b",
+    r"\bsetrika\b",
+    r"\bkasur\b",
+    r"\bsofa\b",
+    r"\blaptop\b",
+    r"\bhandphone\b",
+    r"\bsepatu\b",
 ]
 
 GREETING_PATTERNS = [
-    r"^(halo|hai|hi|hello|pagi|siang|sore|malam|assalamualaikum|permisi)\b",
+    r"^(selamat\s+(pagi|siang|sore|malam)|halo|hai|hi|hello|pagi|siang|sore|malam|assalamualaikum|permisi)\b",
     r"\b(terima\s*kasih|makasih|thanks|thank\s*you)\b",
 ]
 
-ORDER_COMPLAINT_HINTS = {
-    "booking",
-    "keep",
+COMPLAINT_KEYWORDS = {
     "rusak",
-    "cacat",
-    "kresek",
-    "keluhan",
-    "komplain",
-    "tukar",
-    "kecewa",
     "bermasalah",
+    "cacat",
+    "komplain",
+    "keluhan",
+    "kresek",
+    "patah",
+    "putus",
+    "garansi",
+    "tukar",
+    "retur",
+    "kecewa",
     "tidak berfungsi",
+    "ga nyala",
+    "nggak nyala",
+    "gak nyala",
 }
+
+ORDER_COMPLAINT_HINTS = COMPLAINT_KEYWORDS | {"booking", "keep"}
 
 
 @dataclass
@@ -318,6 +334,26 @@ def evaluate_guardrail(
             show_whatsapp=False,
         )
 
+    # 1b. Explicit complaint cues take priority over noisy ML classifier predictions
+    if _contains_any(text_lower, COMPLAINT_KEYWORDS):
+        return GuardrailDecision(
+            intent="keluhan",
+            is_out_of_context=False,
+            show_whatsapp=True,
+        )
+
+    # 1c. Pure greetings/thanks without product keywords go straight to Store FAQ
+    if is_greeting_or_thanks(text_lower) and not music_match and not _contains_any(text_lower, {"booking", "order", "pesan", "beli", "dp"}):
+        op_reply = _build_operational_reply(
+            text_lower, store_name=store_name, store_address=store_address, phone=phone
+        )
+        return GuardrailDecision(
+            intent="lainnya",
+            is_out_of_context=False,
+            operational_reply=op_reply,
+            show_whatsapp=True,
+        )
+
     # 2. Predicted 'lainnya' handling (separate valid store FAQ/greetings vs OOC)
     if predicted_intent == "lainnya":
         op_reply = _build_operational_reply(
@@ -373,7 +409,17 @@ def evaluate_guardrail(
         )
         if op_reply is not None and any(
             k in text_lower
-            for k in ("jam buka", "hari minggu", "alamat", "lokasi", "nomor wa", "whatsapp")
+            for k in (
+                "jam buka",
+                "buka jam",
+                "tutup jam",
+                "jam berapa",
+                "hari minggu",
+                "alamat",
+                "lokasi",
+                "nomor wa",
+                "whatsapp",
+            )
         ):
             return GuardrailDecision(
                 intent="lainnya",

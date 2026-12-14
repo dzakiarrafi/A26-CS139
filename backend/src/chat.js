@@ -11,6 +11,16 @@ const DEFAULT_AI_API_URL = 'https://api-chat.dzakilabs.my.id';
 const DEFAULT_WA_PHONE = '6285159785585';
 const DEFAULT_WA_DISPLAY = '0851-5978-5585';
 const DEFAULT_STORE_NAME = 'Silungkang Musik';
+const DEFAULT_STORE_ADDRESS = 'Jl. Permindo No. 36, Padang Barat, Padang';
+
+const EXPLICIT_OOC_RE = /\b(resep|masak|rendang|cuaca|hujan|presiden|politik|pemilu|sepak\s*bola|liga\s*champions|integral|turunan|matematika|obat|dokter|diet|wisata|pantai|kpr|pinjaman|emas|saham|bitcoin|crypto|python|scraping|coding|film|kompor|kulkas|mesin\s+cuci|setrika|kasur|sofa|baju|celana|sepatu|laptop|handphone|televisi|kipas\s+angin|blender)\b/i;
+const COMPLAINT_RE = /\b(rusak|bermasalah|cacat|komplain|keluhan|kresek|patah|putus|garansi|tukar|retur|kecewa|error|mati|tidak\s+berfungsi|ga\s+nyala|nggak\s+nyala|gak\s+nyala)\b/i;
+const GREETING_RE = /^(selamat\s+(pagi|siang|sore|malam)|halo|hai|hi|hello|pagi|siang|sore|malam|assalamualaikum|permisi)\b/i;
+const MUSIC_OR_STORE_HINT_RE = /\b(gitar|drum|speaker|subwoofer|keyboard|orgen|organ|kabel|konektor|mic|mikrofon|wireless|head|stik|stick|snare|senar|capo|strap|sabuk|tripod|stand|spull|spul|tweeter|baretone|alto|yamaha|dtx|f310|sommer|somer|remo|hickory|alat\s+musik|suku\s+cadang|aksesoris|harga|stok|ready|pesan|order|booking|beli|alamat|lokasi|jam\s+buka|buka|tutup|transfer|bayar|kirim|ongkir)\b/i;
+const STORE_HOURS_RE = /\b(jam\s+buka|buka\s+jam|tutup\s+jam|jam\s+berapa|hari\s+minggu|operasional)\b/i;
+const CATALOG_OVERVIEW_RE = /(\b(alat\s+musik|barang|produk)\s+apa\s+(aja|saja)\b|\bjual\s+apa\s+(aja|saja)\b|\b(daftar|semua)\s+produk\b)/i;
+const OOC_REPLY_RE = /(khusus\s+membantu\s+informasi\s+produk|di\s+luar\s+(konteks|topik)\s+(toko|alat\s+musik))/i;
+const UNAVAILABLE_REPLY_RE = /(belum\s+tersedia|tidak\s+tersedia|belum\s+ada|tidak\s+ada)\s+di\s+katalog/i;
 
 const CHAT_STOPWORDS = new Set([
   'bang',
@@ -87,6 +97,44 @@ export function extractSearchKeywords(message) {
   return [...new Set(tokens)].slice(0, 5);
 }
 
+export function filterMentionedProducts(reply, products) {
+  if (!reply || !Array.isArray(products) || products.length <= 1) return products || [];
+  const lowerReply = String(reply).toLowerCase();
+  const matched = products.filter((item) => {
+    const name = String(item.nama_produk_standar || '').toLowerCase();
+    const id = String(item.product_id || '').toLowerCase();
+    return (name && lowerReply.includes(name)) || (id && lowerReply.includes(id));
+  });
+  return matched.length > 0 ? matched : products;
+}
+
+function buildCatalogOverviewReply(productsContext, storeName) {
+  const available = productsContext.filter((p) => Number(p.stok_tersedia || 0) > 0);
+  const poolList = available.length > 0 ? available : productsContext;
+  const byCategory = new Map();
+  poolList.forEach((item) => {
+    if (!byCategory.has(item.kategori)) {
+      byCategory.set(item.kategori, item);
+    }
+  });
+
+  const featured = [...byCategory.values()].slice(0, 4);
+  const lines = [
+    `Di ${storeName} tersedia berbagai kategori perlengkapan musik (${[...byCategory.keys()].join(', ')}), antara lain:`,
+    ...featured.map((item) => `- ${item.nama_produk_standar} (${item.kategori}) — stok ${item.stok_tersedia} ${item.satuan}`),
+    'Silakan klik kartu produk di bawah atau sebutkan alat musik yang sedang dicari!',
+  ];
+  return {
+    reply: lines.join('\n'),
+    products: featured,
+  };
+}
+
+function sanitizeReplyText(reply) {
+  return String(reply || '')
+    .replace(/\[WhatsApp[^\]]*\]/gi, 'WhatsApp admin kami')
+    .trim();
+}
 function formatProductItem(row) {
   const stokTersedia = Number(row.stok_tersedia ?? 0);
   const stokMinimum = Number(row.stok_minimum ?? 0);
@@ -101,6 +149,26 @@ function formatProductItem(row) {
     stok_minimum: stokMinimum,
     status_stok: computeStockStatus(stokTersedia, stokMinimum),
     lokasi_rak: row.lokasi_rak || null,
+  };
+}
+
+function buildComplaintOverride({ storeMeta }) {
+  return {
+    intent: 'keluhan',
+    isOutOfContext: false,
+    isFallback: false,
+    reply: 'Mohon maaf atas kendala yang Anda alami. Tim kami siap membantu pengecekan dan tindak lanjut keluhan Anda langsung melalui WhatsApp admin resmi kami:',
+    products: [],
+    whatsappCta: buildWhatsappCta({
+      show: true,
+      phone: storeMeta.waPhone,
+      label: 'Laporkan via WhatsApp',
+      url: null,
+      storeName: storeMeta.storeName,
+      intent: 'keluhan',
+      isFallback: false,
+      products: [],
+    }),
   };
 }
 
@@ -126,7 +194,10 @@ function buildWhatsappCta({
     if (firstProduct) {
       const text = `Halo ${storeName}, saya ingin menanyakan ketersediaan dan memesan ${firstProduct.nama_produk_standar} (${firstProduct.product_id}).`;
       targetUrl = `https://wa.me/${targetPhone}?text=${encodeURIComponent(text)}`;
-    } else if (intent === 'pemesanan' || intent === 'keluhan') {
+    } else if (intent === 'keluhan') {
+      const text = `Halo ${storeName}, saya ingin menyampaikan kendala terkait pembelian produk.`;
+      targetUrl = `https://wa.me/${targetPhone}?text=${encodeURIComponent(text)}`;
+    } else if (intent === 'pemesanan') {
       const text = `Halo ${storeName}, saya ingin konfirmasi pesanan produk.`;
       targetUrl = `https://wa.me/${targetPhone}?text=${encodeURIComponent(text)}`;
     } else {
@@ -137,7 +208,8 @@ function buildWhatsappCta({
   let targetLabel = label;
   if (!targetLabel) {
     if (isFallback) targetLabel = 'Hubungi WA';
-    else if (intent === 'pemesanan' || intent === 'keluhan') targetLabel = `Chat WhatsApp (${DEFAULT_WA_DISPLAY})`;
+    else if (intent === 'keluhan') targetLabel = 'Laporkan via WhatsApp';
+    else if (intent === 'pemesanan') targetLabel = `Chat WhatsApp (${DEFAULT_WA_DISPLAY})`;
     else targetLabel = 'Pesan via WA';
   }
 
@@ -177,17 +249,19 @@ export async function callAiChatService(payload) {
 async function loadStoreMeta(database) {
   try {
     const { rows } = await database.query(
-      'SELECT store_name, whatsapp_number FROM store_settings WHERE id = 1 LIMIT 1',
+      'SELECT store_name, whatsapp_number, store_address FROM store_settings WHERE id = 1 LIMIT 1',
     );
     const row = rows[0];
     return {
       storeName: row?.store_name?.trim() || DEFAULT_STORE_NAME,
       waPhone: normalizeWaPhone(row?.whatsapp_number),
+      storeAddress: row?.store_address?.trim() || DEFAULT_STORE_ADDRESS,
     };
   } catch {
     return {
       storeName: DEFAULT_STORE_NAME,
       waPhone: DEFAULT_WA_PHONE,
+      storeAddress: DEFAULT_STORE_ADDRESS,
     };
   }
 }
@@ -280,6 +354,7 @@ export function chatHandler(database = pool, aiCaller = callAiChatService) {
       : null;
 
     try {
+      const trimmedMsg = String(message || '').trim();
       const aiPayload = {
         message,
         session_id: sessionId,
@@ -289,20 +364,22 @@ export function chatHandler(database = pool, aiCaller = callAiChatService) {
       if (requestedProductId) aiPayload.product_id = requestedProductId;
 
       const aiResponse = await aiCaller(aiPayload);
-      const isOutOfContext = Boolean(aiResponse?.is_out_of_context);
-      const isFallback = Boolean(aiResponse?.is_fallback);
-      const intent = aiResponse?.intent ?? null;
-      const reply = String(aiResponse?.reply || 'Berikut informasi produk yang ditemukan.');
+      let isOutOfContext = Boolean(aiResponse?.is_out_of_context);
+      let isFallback = Boolean(aiResponse?.is_fallback);
+      let intent = aiResponse?.intent ?? null;
+      let reply = sanitizeReplyText(aiResponse?.reply || 'Berikut informasi produk yang ditemukan.');
 
-      const rawProducts = Array.isArray(aiResponse?.products) ? aiResponse.products : [];
-      const enrichedProducts = rawProducts.map((item) => (
+      const rawProducts = intent === 'keluhan'
+        ? []
+        : (Array.isArray(aiResponse?.products) ? aiResponse.products : []);
+      let enrichedProducts = rawProducts.map((item) => (
         item?.product_id && productMap.has(item.product_id)
           ? productMap.get(item.product_id)
           : formatProductItem(item)
       ));
 
       const rawCta = aiResponse?.whatsapp_cta || {};
-      const whatsappCta = buildWhatsappCta({
+      let whatsappCta = buildWhatsappCta({
         show: rawCta.show ?? !isOutOfContext,
         phone: storeMeta.waPhone,
         label: rawCta.label,
@@ -312,6 +389,109 @@ export function chatHandler(database = pool, aiCaller = callAiChatService) {
         isFallback,
         products: enrichedProducts,
       });
+
+      // Deterministic domain guardrails overriding noisy ML predictions & quota fallbacks
+      if (EXPLICIT_OOC_RE.test(trimmedMsg) && !MUSIC_OR_STORE_HINT_RE.test(trimmedMsg)) {
+        isOutOfContext = true;
+        isFallback = false;
+        intent = 'lainnya';
+        enrichedProducts = [];
+        reply = `Maaf, saya khusus membantu informasi produk, stok, dan pemesanan alat musik di ${storeMeta.storeName} Padang. Ada alat musik atau suku cadang yang sedang dicari?`;
+        whatsappCta = buildWhatsappCta({
+          show: false,
+          phone: storeMeta.waPhone,
+          label: 'Hubungi WA',
+          url: null,
+          storeName: storeMeta.storeName,
+          intent,
+          isFallback: false,
+          products: [],
+        });
+      } else if (COMPLAINT_RE.test(trimmedMsg) && !EXPLICIT_OOC_RE.test(trimmedMsg)) {
+        const overridden = buildComplaintOverride({ storeMeta });
+        ({
+          intent,
+          isOutOfContext,
+          isFallback,
+          reply,
+          products: enrichedProducts,
+          whatsappCta,
+        } = overridden);
+      } else if (GREETING_RE.test(trimmedMsg) && !MUSIC_OR_STORE_HINT_RE.test(trimmedMsg)) {
+        intent = 'lainnya';
+        isOutOfContext = false;
+        isFallback = false;
+        enrichedProducts = [];
+        reply = `Halo! Selamat datang di ${storeMeta.storeName} (${storeMeta.storeAddress}). Ada alat musik, speaker, kabel, atau suku cadang yang ingin Anda tanyakan?`;
+        whatsappCta = buildWhatsappCta({
+          show: true,
+          phone: storeMeta.waPhone,
+          label: 'Chat WhatsApp Admin',
+          url: null,
+          storeName: storeMeta.storeName,
+          intent,
+          isFallback: false,
+          products: [],
+        });
+      } else if (STORE_HOURS_RE.test(trimmedMsg) && (isOutOfContext || OOC_REPLY_RE.test(reply))) {
+        intent = 'lainnya';
+        isOutOfContext = false;
+        isFallback = false;
+        enrichedProducts = [];
+        reply = `Untuk jadwal buka terbaru ${storeMeta.storeName} (${storeMeta.storeAddress}), silakan konfirmasi langsung ke admin WhatsApp kami agar kami pastikan sebelum Anda berkunjung.`;
+        whatsappCta = buildWhatsappCta({
+          show: true,
+          phone: storeMeta.waPhone,
+          label: 'Chat WhatsApp Admin',
+          url: null,
+          storeName: storeMeta.storeName,
+          intent,
+          isFallback: false,
+          products: [],
+        });
+      } else if (CATALOG_OVERVIEW_RE.test(trimmedMsg) && productsContext.length > 0 && !activeProductId) {
+        const overview = buildCatalogOverviewReply(productsContext, storeMeta.storeName);
+        intent = 'tanya_produk';
+        isOutOfContext = false;
+        isFallback = false;
+        reply = overview.reply;
+        enrichedProducts = overview.products;
+        whatsappCta = buildWhatsappCta({
+          show: true,
+          phone: storeMeta.waPhone,
+          label: 'Pesan via WA',
+          url: null,
+          storeName: storeMeta.storeName,
+          intent,
+          isFallback: false,
+          products: enrichedProducts,
+        });
+      } else if (OOC_REPLY_RE.test(reply)) {
+        isOutOfContext = true;
+        intent = 'lainnya';
+        enrichedProducts = [];
+        whatsappCta = buildWhatsappCta({
+          show: false,
+          phone: storeMeta.waPhone,
+          label: 'Hubungi WA',
+          url: null,
+          storeName: storeMeta.storeName,
+          intent,
+          isFallback: false,
+          products: [],
+        });
+      } else if (intent === 'tanya_produk' && enrichedProducts.length > 0) {
+        const filtered = filterMentionedProducts(reply, enrichedProducts);
+        const replyMentionsAny = filtered.length < enrichedProducts.length
+          || enrichedProducts.some((item) => (
+            reply.toLowerCase().includes(String(item.nama_produk_standar || '').toLowerCase())
+          ));
+        if (UNAVAILABLE_REPLY_RE.test(reply) && !replyMentionsAny) {
+          enrichedProducts = [];
+        } else {
+          enrichedProducts = filtered;
+        }
+      }
 
       await saveChatHistory(database, {
         sessionId,

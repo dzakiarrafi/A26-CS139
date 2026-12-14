@@ -202,6 +202,7 @@ def test_pemesanan_and_keluhan_return_whatsapp_cta(client: TestClient) -> None:
     assert res_complaint.status_code == 200
     complaint_data = res_complaint.json()
     assert complaint_data["intent"] == "keluhan"
+    assert complaint_data["products"] == []
     assert complaint_data["whatsapp_cta"]["show"] is True
     assert complaint_data["whatsapp_cta"]["phone"] == "6285159785585"
 
@@ -450,4 +451,42 @@ def test_conversation_memory_switch_product_ooc_and_live_context(
     assert r_live.status_code == 200
     assert "hanya tersedia 1 pasang" in r_live.json()["reply"]
     assert "3 pasang" in r_live.json()["reply"]
+
+
+@pytest.mark.parametrize(
+    "complaint_msg",
+    [
+        "drum saya rusak",
+        "gitar saya bermasalah",
+        "drum gua rusak",
+    ],
+)
+def test_short_complaints_force_keluhan_without_products(
+    client: TestClient, complaint_msg: str
+) -> None:
+    res = client.post("/chat", json={"message": complaint_msg})
+    assert res.status_code == 200
+    data = res.json()
+    assert data["intent"] == "keluhan"
+    assert data["is_out_of_context"] is False
+    assert data["products"] == []
+    assert data["whatsapp_cta"]["show"] is True
+
+
+def test_greetings_and_store_hours_are_not_rejected_as_ooc(
+    client: TestClient,
+) -> None:
+    r_greet = client.post("/chat", json={"message": "selamat malam"})
+    assert r_greet.status_code == 200
+    g_data = r_greet.json()
+    assert g_data["intent"] == "lainnya"
+    assert g_data["is_out_of_context"] is False
+    assert g_data["products"] == []
+
+    r_hours = client.post("/chat", json={"message": "tokoi buka jam berapa"})
+    assert r_hours.status_code == 200
+    h_data = r_hours.json()
+    assert h_data["intent"] == "lainnya"
+    assert h_data["is_out_of_context"] is False
+    assert h_data["products"] == []
 

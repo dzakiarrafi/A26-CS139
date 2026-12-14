@@ -42,7 +42,7 @@ test('getSettingsHandler menginisialisasi baris default dan mengembalikan pengat
 
   assert.equal(res.statusCode, 200);
   assert.equal(res.body.status, 'success');
-  assert.equal(res.body.data.store_name, 'Silungkang Music & Sports');
+  assert.equal(res.body.data.store_name, 'Silungkang Musik');
   assert.equal(queries.length, 2);
 });
 
@@ -98,7 +98,7 @@ test('getPublicSettingsHandler hanya mengembalikan profil publik & fallback ke d
         return {
           rows: [
             {
-              store_name: 'Silungkang Music & Sports',
+              store_name: 'Silungkang Musik',
               whatsapp_number: '',
               store_address: 'Jl. Khatib Sulaiman No. 88',
               store_description: '',
@@ -119,7 +119,7 @@ test('getPublicSettingsHandler hanya mengembalikan profil publik & fallback ke d
 
   assert.equal(res.statusCode, 200);
   assert.equal(res.body.status, 'success');
-  assert.equal(res.body.data.store_name, 'Silungkang Music & Sports');
+  assert.equal(res.body.data.store_name, 'Silungkang Musik');
   assert.equal(res.body.data.whatsapp_number, DEFAULT_STORE_SETTINGS.whatsapp_number);
   assert.equal(res.body.data.store_address, 'Jl. Khatib Sulaiman No. 88');
   assert.equal(res.body.data.store_description, DEFAULT_STORE_SETTINGS.store_description);

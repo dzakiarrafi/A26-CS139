@@ -6,7 +6,7 @@ import { changePassword } from '../services/authApi';
 import { getStoreSettings, updateStoreSettings } from '../services/settingsApi';
 
 const EMPTY_FORM = {
-  store_name: 'Silungkang Music & Sports',
+  store_name: 'Silungkang Musik',
   whatsapp_number: '',
   store_address: '',
   store_description: '',
@@ -254,7 +254,7 @@ export default function SettingsPage() {
         if (!active) return;
         const data = res?.data || EMPTY_FORM;
         setForm({
-          store_name: data.store_name || 'Silungkang Music & Sports',
+          store_name: data.store_name || 'Silungkang Musik',
           whatsapp_number: data.whatsapp_number || '',
           store_address: data.store_address || '',
           store_description: data.store_description || '',
@@ -302,7 +302,7 @@ export default function SettingsPage() {
       const updated = res?.data;
       if (updated) {
         setForm({
-          store_name: updated.store_name || 'Silungkang Music & Sports',
+          store_name: updated.store_name || 'Silungkang Musik',
           whatsapp_number: updated.whatsapp_number || '',
           store_address: updated.store_address || '',
           store_description: updated.store_description || '',
@@ -391,7 +391,7 @@ export default function SettingsPage() {
               disabled={loading}
               value={form.store_name}
               onChange={handleFieldChange('store_name')}
-              placeholder="Silungkang Music & Sports"
+              placeholder="Silungkang Musik"
               className="w-full h-[45px] bg-white border border-line rounded-[10px] px-3 text-[14px] text-[#182c36] placeholder:text-muted/80 focus:outline-none focus:border-forest disabled:opacity-60"
             />
           </div>

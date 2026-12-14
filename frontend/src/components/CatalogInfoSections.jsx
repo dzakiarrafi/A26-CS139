@@ -48,7 +48,7 @@ const SMALL_TESTIMONIALS = [
 const ABOUT_VALUES = [
   {
     title: 'Pilih yang pas',
-    description: 'Jelajahi gitar, drum, audio, dan perlengkapan olahraga pilihan.',
+    description: 'Jelajahi gitar, drum, keyboard, audio, dan aksesoris musik pilihan.',
   },
   {
     title: 'Tanya langsung',

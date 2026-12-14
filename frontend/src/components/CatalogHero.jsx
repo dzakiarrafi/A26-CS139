@@ -35,14 +35,14 @@ export default function CatalogHero({
 
           <div className="relative z-10 w-[56%]">
             <p className="text-[10px] font-bold tracking-[0.14em] uppercase text-white/80">
-              MUSIK &amp; OLAHRAGA
+              PERLENGKAPAN MUSIK
             </p>
             <h1 className="mt-1.5 text-[24px] leading-[1.12] font-extrabold tracking-tight">
-              Dua Passion,
+              Nada Terbaik,
               <span className="block text-lime-brand">Satu Tempat.</span>
             </h1>
             <p className="mt-2 text-[11px] leading-relaxed text-white/80 max-w-[185px]">
-              Temukan produk pilihan untuk hobi dan passion-mu.
+              Temukan alat musik, audio, dan aksesoris pilihan di Padang.
             </p>
             <button
               type="button"
@@ -134,9 +134,9 @@ export default function CatalogHero({
         </div>
 
         <div className="hero-copy">
-          <p className="hero-eyebrow">PERLENGKAPAN MUSIK &amp; OLAHRAGA</p>
+          <p className="hero-eyebrow">PERLENGKAPAN MUSIK PADANG</p>
           <h1 id="hero-title">
-            Dua Passion,
+            Nada Terbaik,
             <br />
             Satu Tempat.
           </h1>
@@ -145,9 +145,9 @@ export default function CatalogHero({
               storeSettings.store_description.trim()
             ) : (
               <>
-                Temukan beragam perlengkapan musik
+                Temukan beragam alat musik, audio,
                 <br className="desktop-break" />
-                {' '}dan olahraga berkualitas dalam satu toko.
+                {' '}dan aksesoris berkualitas dalam satu toko.
               </>
             )}
           </p>
@@ -187,7 +187,7 @@ export default function CatalogHero({
           <p>
             Kualitas Terbaik
             <br />
-            untuk Hobi &amp; Passion-mu.
+            untuk Musikmu.
           </p>
         </div>
       </section>

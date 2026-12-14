@@ -67,7 +67,7 @@ test('chatHandler meneruskan products_context live, menyimpan chat_histories, da
       }
       if (sql.includes('FROM store_settings')) {
         return {
-          rows: [{ store_name: 'Silungkang Music & Sports', whatsapp_number: '0851-5978-5585' }],
+          rows: [{ store_name: 'Silungkang Musik', whatsapp_number: '0851-5978-5585' }],
         };
       }
       if (sql.includes('INSERT INTO chat_histories')) {
@@ -264,4 +264,129 @@ test('getChatHistoryHandler mengembalikan riwayat percakapan kronologis berpasan
   assert.equal(res.body.data.messages[0].content, 'Halo kak');
   assert.equal(res.body.data.messages[3].role, 'assistant');
   assert.equal(res.body.data.messages[3].content, 'Tersisa 1 unit di Rak-G1');
+});
+
+test('chatHandler mengosongkan products dan menampilkan CTA WhatsApp saat intent keluhan', async () => {
+  const mockDb = {
+    async query(sql) {
+      if (sql.includes('FROM products')) return { rows: SAMPLE_PRODUCTS };
+      if (sql.includes('FROM store_settings')) return { rows: [] };
+      return { rows: [] };
+    },
+  };
+
+  const mockAiCaller = async () => ({
+    intent: 'keluhan',
+    confidence: 0.96,
+    is_out_of_context: false,
+    is_fallback: false,
+    reply: 'Mohon maaf atas kendala yang Anda alami. Hubungi admin kami via WhatsApp:',
+    products: [{ ...SAMPLE_PRODUCTS[1], status_stok: 'Menipis' }],
+    whatsapp_cta: {
+      show: true,
+      phone: '6285159785585',
+      label: 'Laporkan via WhatsApp',
+      url: 'https://wa.me/6285159785585?text=Keluhan',
+    },
+  });
+
+  const res = createResponse();
+  await chatHandler(mockDb, mockAiCaller)(
+    {
+      body: {
+        session_id: 'sess-keluhan-1',
+        message: 'Gitar yang saya beli bermasalah',
+      },
+    },
+    res,
+    (err) => {
+      throw err;
+    },
+  );
+
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.data.intent, 'keluhan');
+  assert.deepEqual(res.body.data.products, []);
+  assert.equal(res.body.data.whatsapp_cta.show, true);
+  assert.equal(res.body.data.whatsapp_cta.label, 'Laporkan via WhatsApp');
+});
+
+test('chatHandler mengoreksi keluhan singkat (drum rusak), sapaan, dan penolakan OOC agar tidak bocor kartu produk', async () => {
+  const mockDb = {
+    async query(sql) {
+      if (sql.includes('FROM products')) return { rows: SAMPLE_PRODUCTS };
+      if (sql.includes('FROM store_settings')) {
+        return { rows: [{ store_name: 'Silungkang Musik', whatsapp_number: '0851-5978-5585', store_address: 'Jl. Permindo No. 36, Padang' }] };
+      }
+      return { rows: [] };
+    },
+  };
+
+  // Case 1: "drum saya rusak" misclassified as pemesanan -> forced to keluhan + products=[]
+  const resComplaint = createResponse();
+  await chatHandler(mockDb, async () => ({
+    intent: 'pemesanan',
+    is_out_of_context: false,
+    reply: 'Silakan pesan ke WhatsApp:',
+    products: [{ ...SAMPLE_PRODUCTS[0], status_stok: 'Tersedia' }],
+    whatsapp_cta: { show: true },
+  }))(
+    { body: { session_id: 'sess-g1', message: 'drum saya rusak' } },
+    resComplaint,
+    (err) => { throw err; },
+  );
+  assert.equal(resComplaint.body.data.intent, 'keluhan');
+  assert.deepEqual(resComplaint.body.data.products, []);
+  assert.equal(resComplaint.body.data.whatsapp_cta.label, 'Laporkan via WhatsApp');
+
+  // Case 2: "selamat malam" misclassified as OOC -> forced to greeting
+  const resGreet = createResponse();
+  await chatHandler(mockDb, async () => ({
+    intent: 'lainnya',
+    is_out_of_context: true,
+    reply: 'Maaf, saya khusus membantu informasi produk.',
+    products: [],
+    whatsapp_cta: { show: false },
+  }))(
+    { body: { session_id: 'sess-g2', message: 'selamat malam' } },
+    resGreet,
+    (err) => { throw err; },
+  );
+  assert.equal(resGreet.body.data.is_out_of_context, false);
+  assert.match(resGreet.body.data.reply, /Selamat datang di Silungkang Musik/);
+  assert.equal(resGreet.body.data.whatsapp_cta.show, true);
+
+  // Case 3: "ada kompor ga" returns OOC refusal phrase + random products -> stripped to products=[] & is_out_of_context=true
+  const resKompor = createResponse();
+  await chatHandler(mockDb, async () => ({
+    intent: 'tanya_produk',
+    is_out_of_context: false,
+    reply: 'Maaf, saya khusus membantu informasi produk, stok, dan pemesanan alat musik di Silungkang Musik Padang.',
+    products: SAMPLE_PRODUCTS,
+    whatsapp_cta: { show: true },
+  }))(
+    { body: { session_id: 'sess-g3', message: 'ada kompor ga' } },
+    resKompor,
+    (err) => { throw err; },
+  );
+  assert.equal(resKompor.body.data.is_out_of_context, true);
+  assert.deepEqual(resKompor.body.data.products, []);
+  assert.equal(resKompor.body.data.whatsapp_cta.show, false);
+
+  // Case 4: "Speaker Baretone 15 inch" mentions only PRD-002 -> filters out unmentioned PRD-017
+  const resBaretone = createResponse();
+  await chatHandler(mockDb, async () => ({
+    intent: 'tanya_produk',
+    is_out_of_context: false,
+    reply: 'Halo! Speaker Aktif Baretone 15 Inch masih ready ya. Hubungi [WhatsApp PIC Silungkang Musik].',
+    products: SAMPLE_PRODUCTS,
+    whatsapp_cta: { show: true },
+  }))(
+    { body: { session_id: 'sess-g4', message: 'Speaker Baretone 15 inch ready?' } },
+    resBaretone,
+    (err) => { throw err; },
+  );
+  assert.equal(resBaretone.body.data.products.length, 1);
+  assert.equal(resBaretone.body.data.products[0].product_id, 'PRD-002');
+  assert.equal(resBaretone.body.data.reply.includes('[WhatsApp'), false);
 });

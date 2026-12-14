@@ -100,7 +100,7 @@ CREATE TABLE IF NOT EXISTS users (
 
 CREATE TABLE IF NOT EXISTS store_settings (
   id SMALLINT PRIMARY KEY DEFAULT 1 CHECK (id = 1),
-  store_name VARCHAR(150) NOT NULL DEFAULT 'Silungkang Music & Sports',
+  store_name VARCHAR(150) NOT NULL DEFAULT 'Silungkang Musik',
   whatsapp_number VARCHAR(30) NOT NULL DEFAULT '',
   store_address TEXT NOT NULL DEFAULT '',
   store_description TEXT NOT NULL DEFAULT '',
