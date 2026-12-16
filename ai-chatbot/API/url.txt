@@ -1,0 +1,5 @@
+- https://api-chat.dzakilabs.my.id/
+
+- https://api-chat.dzakilabs.my.id/docs
+
+- https://api-chat.dzakilabs.my.id/health

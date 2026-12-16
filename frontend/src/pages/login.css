@@ -1,0 +1,542 @@
+/* Scoped styles for Silungkang Musik Login Admin (Figma node 630:7662) */
+
+.admin-login-page {
+  min-height: 100dvh;
+  background: #113e2b;
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip;
+}
+
+.admin-login-hero {
+  position: relative;
+  background: #113e2b;
+  color: #ffffff;
+  overflow: hidden;
+  padding: 28px 24px 32px;
+}
+
+.login-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+  z-index: 5;
+}
+
+.login-eyebrow-rule {
+  width: 30px;
+  height: 4px;
+  border-radius: 2px;
+  background: #a2f950;
+  flex-shrink: 0;
+}
+
+.login-eyebrow span {
+  font-size: 11px;
+  font-weight: 500;
+  color: #ecf4ed;
+  letter-spacing: 0.04em;
+}
+
+.login-hero-copy {
+  position: relative;
+  z-index: 5;
+  margin-top: 22px;
+}
+
+.login-hero-copy h1 {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.16;
+  color: #ffffff;
+}
+
+.login-hero-underline-word {
+  position: relative;
+  display: inline-block;
+}
+
+.login-hero-underline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 5px;
+  border-radius: 4px;
+  background: #a2f950;
+}
+
+.login-hero-copy > p {
+  margin: 18px 0 0;
+  font-size: 14px;
+  line-height: 22px;
+  color: #dce9df;
+  max-width: 440px;
+}
+
+.login-hero-art-stage {
+  display: none;
+}
+
+.login-hero-caption {
+  display: none;
+}
+
+.admin-login-panel {
+  position: relative;
+  z-index: 10;
+  flex: 1;
+  background: #ffffff;
+  border-radius: 24px 24px 0 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 28px 24px 24px;
+}
+
+.login-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.login-brand-link img {
+  width: 158px;
+  height: auto;
+  display: block;
+}
+
+.login-portal-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #173b26;
+}
+
+.login-portal-badge img {
+  width: 18px;
+  height: 18px;
+}
+
+.login-form-wrap {
+  width: 100%;
+  max-width: 420px;
+  margin: 32px auto;
+}
+
+.login-form-wrap h2 {
+  margin: 0;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.12;
+  color: #153c29;
+}
+
+.login-form-subtitle {
+  margin: 8px 0 0;
+  font-size: 15px;
+  color: #6d8076;
+}
+
+.login-error-alert {
+  margin-top: 20px;
+  border-radius: 16px;
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+  padding: 12px 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  color: #b91c1c;
+}
+
+.login-form {
+  margin-top: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.login-pill-field {
+  position: relative;
+}
+
+.login-pill-input {
+  width: 100%;
+  height: 58px;
+  border-radius: 999px;
+  border: 1px solid #d4e7d6;
+  background: #ffffff;
+  padding: 0 24px;
+  font-size: 16px;
+  color: #153c29;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.login-pill-input.has-toggle {
+  padding-right: 58px;
+}
+
+.login-pill-input::placeholder {
+  color: #75887c;
+  opacity: 1;
+}
+
+.login-pill-input:focus {
+  outline: none;
+  border-color: #173b26;
+  box-shadow: 0 0 0 3px rgb(23 59 38 / 10%);
+}
+
+.login-visibility-btn {
+  position: absolute;
+  right: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.login-visibility-btn:hover {
+  background: #f2f6f3;
+}
+
+.login-forgot-btn {
+  align-self: flex-start;
+  margin-top: -4px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #174f32;
+  cursor: pointer;
+}
+
+.login-forgot-btn:hover {
+  text-decoration: underline;
+}
+
+.login-forgot-hint {
+  border-radius: 16px;
+  border: 1px solid #d4e7d6;
+  background: #f7faf6;
+  padding: 12px 16px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #173b26;
+}
+
+.login-forgot-hint a {
+  font-weight: 600;
+  color: #173b26;
+  text-decoration: underline;
+}
+
+.login-submit-btn {
+  margin-top: 6px;
+  width: 100%;
+  height: 58px;
+  border-radius: 999px;
+  border: 0;
+  background: #173b26;
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: background-color 0.16s ease, opacity 0.16s ease;
+}
+
+.login-submit-btn:hover:not(:disabled) {
+  background: #215236;
+}
+
+.login-submit-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.login-panel-footer {
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  border-top: 1px solid #dce5ea;
+  padding-top: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+  color: #51646e;
+}
+
+.login-footer-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.login-footer-contact {
+  font-weight: 600;
+  color: #173b26;
+  text-decoration: none;
+}
+
+.login-footer-contact:hover {
+  text-decoration: underline;
+}
+
+.login-footer-divider {
+  width: 1px;
+  height: 17px;
+  background: #dce5ea;
+}
+
+.login-footer-lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.login-footer-lang img {
+  width: 16px;
+  height: 16px;
+}
+
+/* Desktop split-screen matching Figma 630:7662 (1440x900) */
+@media (min-width: 1024px) {
+  .admin-login-page {
+    flex-direction: row;
+    min-height: 100dvh;
+  }
+
+  .admin-login-hero {
+    flex: 1 1 54%;
+    min-height: 100dvh;
+    padding: 0;
+    background:
+      radial-gradient(circle at 82% 18%, rgb(162 249 80 / 9%) 0%, transparent 48%),
+      #113e2b;
+  }
+
+  .login-eyebrow {
+    position: absolute;
+    left: clamp(44px, 5vw, 76px);
+    top: clamp(40px, 6.5vh, 59px);
+  }
+
+  .login-eyebrow span {
+    font-size: 13px;
+  }
+
+  .login-hero-copy {
+    position: relative;
+    z-index: 6;
+    margin-top: clamp(104px, 16vh, 152px);
+    padding-left: clamp(44px, 5vw, 76px);
+    padding-right: clamp(56px, 6vw, 96px);
+  }
+
+  .login-hero-copy h1 {
+    font-size: clamp(48px, 4.3vw, 64px);
+    line-height: 1.18;
+  }
+
+  .login-hero-underline {
+    height: 7px;
+    bottom: -4px;
+  }
+
+  .login-hero-copy > p {
+    margin-top: 26px;
+    font-size: 17px;
+    line-height: 27px;
+    max-width: 500px;
+  }
+
+  .login-hero-art-stage {
+    display: block;
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 717px;
+    height: 530px;
+    transform: translateX(-46%) scale(0.92);
+    transform-origin: bottom center;
+    pointer-events: none;
+  }
+
+  .login-art-orbit-fine {
+    position: absolute;
+    left: 172px;
+    top: 28px;
+    width: 410px;
+    height: 410px;
+  }
+
+  .login-art-orbit-large-wrap {
+    position: absolute;
+    left: -155.64px;
+    top: 170px;
+    width: 852.02px;
+    height: 563.02px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .login-art-orbit-large {
+    width: 805px;
+    height: 282px;
+    transform: rotate(22deg);
+    flex-shrink: 0;
+  }
+
+  .login-art-orbit-inner-wrap {
+    position: absolute;
+    left: -122.65px;
+    top: 185px;
+    width: 785.33px;
+    height: 511.25px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .login-art-orbit-inner {
+    width: 746px;
+    height: 250px;
+    transform: rotate(22deg);
+    flex-shrink: 0;
+  }
+
+  .login-art-guitar-wrap {
+    position: absolute;
+    left: 66px;
+    top: 27px;
+    width: 558.31px;
+    height: 558.31px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .login-art-guitar {
+    width: 530px;
+    height: 530px;
+    object-fit: contain;
+    transform: rotate(-3.15deg);
+    filter: drop-shadow(3px 7px 10px #12110e1c) drop-shadow(12px 21px 28px #12110e2b);
+  }
+
+  .login-art-drum-shadow {
+    position: absolute;
+    left: 305px;
+    top: 296px;
+    width: 358.4px;
+    height: 268.8px;
+  }
+
+  .login-art-drum {
+    position: absolute;
+    left: -2px;
+    top: 295px;
+    width: 358.4px;
+    height: 268.8px;
+    object-fit: cover;
+  }
+
+  .login-hero-caption {
+    display: block;
+    position: absolute;
+    left: clamp(44px, 5vw, 76px);
+    bottom: 24px;
+    z-index: 7;
+    margin: 0;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    color: #dce9df;
+    white-space: pre;
+  }
+
+  .login-hero-caption-dark {
+    color: #173b26;
+  }
+
+  .admin-login-panel {
+    flex: 0 0 46%;
+    min-width: 480px;
+    max-width: 640px;
+    margin-left: -32px;
+    border-radius: 32px 0 0 32px;
+    padding: clamp(28px, 4.3vh, 39px) clamp(32px, 3.6vw, 52px) clamp(28px, 5vh, 44px);
+  }
+
+  .login-brand-link img {
+    width: 184px;
+    height: auto;
+  }
+
+  .login-portal-badge {
+    font-size: 14px;
+  }
+
+  .login-form-wrap {
+    margin-block: auto;
+  }
+
+  .login-form-wrap h2 {
+    font-size: clamp(34px, 3vw, 44px);
+  }
+
+  .login-pill-input {
+    height: 54px;
+    font-size: 15px;
+  }
+
+  .login-submit-btn {
+    height: 54px;
+    font-size: 16px;
+    margin-top: 8px;
+  }
+}
+
+@media (min-width: 1360px) {
+  .login-hero-art-stage {
+    transform: translateX(-46%) scale(1.06);
+  }
+}
+
+@media (min-width: 1680px) {
+  .login-hero-art-stage {
+    transform: translateX(-46%) scale(1.18);
+  }
+}
+
+@media (min-width: 1024px) and (max-height: 760px) {
+  .login-hero-copy {
+    margin-top: 96px;
+  }
+
+  .login-hero-art-stage {
+    transform: translateX(-46%) scale(0.76);
+  }
+}

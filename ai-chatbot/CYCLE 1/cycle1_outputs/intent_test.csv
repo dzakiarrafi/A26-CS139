@@ -1,0 +1,126 @@
+message_id,teks_clean,intent_label,is_out_of_context,sumber_data
+MSG-1159,"saya mau pesan stand speaker 2 unit kirim ke bukittinggi, gimana cara bayarnya?",pemesanan,Tidak,Sintetis_Tim_Simulasi
+MSG-0622,"halo admin, mic sisa brp unit lagi di toko?",tanya_produk,Tidak,Sintetis_Tim_Simulasi
+MSG-0641,berapa harga arranger keyboard sekarang bang?,tanya_produk,Tidak,Sintetis_Tim_Simulasi
+MSG-0079,bang tolong sisihkan stand speaker sore ini saya ambil langsung ke toko bayar tunai.,pemesanan,Tidak,Sintetis_Tim_Simulasi
+MSG-0713,info harga & stok mic wireles dong min 🙏🙏,tanya_produk,Tidak,Sintetis_Tim_Simulasi
+MSG-0168,"bang, tas gitar+capo yang saya beli kemarin di toko suaranya kresek-kresek & putus nyambung, bisa ditukar??",keluhan,Tidak,Sintetis_Tim_Simulasi
+MSG-1084,apa saja tips diet menurunkan berat badan 5 kg dalam seminggu?,lainnya,Ya,Sintetis_Tim_Simulasi
+MSG-0486,"kecewa bang, di wa dibilang dtx-452k ada stok, sampai toko malah habis. buang waktu!",keluhan,Tidak,Sintetis_Tim_Simulasi
+MSG-0028,bisa minta nomor wa admin buat order tripod hari ini?,pemesanan,Tidak,Sintetis_Tim_Simulasi
+MSG-0276,"halo admin, s/g sisa brp unit lagi di toko?",tanya_produk,Tidak,Sintetis_Tim_Simulasi
+MSG-0719,info harga & stok tas gitar + capo dong min 🙏🙏,tanya_produk,Tidak,Sintetis_Tim_Simulasi
+MSG-0717,"halo min, drum elektrik dtx yang dibeli kemarin tidak berfungsi normal pas dites di rumah.",keluhan,Tidak,Sintetis_Tim_Simulasi
+MSG-0042,bisa minta nomor wa admin buat order f-310 hari ini?,pemesanan,Tidak,Sintetis_Tim_Simulasi
+MSG-0700,"kecewa bang, di wa dibilang kabel somer ada stok, sampai toko malah habis. buang waktu!",keluhan,Tidak,Sintetis_Tim_Simulasi
+MSG-0316,"halo admin, dp speaker sisa brp unit lagi di toko?",tanya_produk,Tidak,Sintetis_Tim_Simulasi
+MSG-0226,"kami sudah transfer dp keyboard kemarin, tapi pas mau diambil hari ini unitnya belum disiapkan.",keluhan,Tidak,Sintetis_Tim_Simulasi
+MSG-0496,saya pelaku orgen tunggal di solok mau pesan baretone (madn) lewat travel.,pemesanan,Tidak,Sintetis_Tim_Simulasi
+MSG-0252,bang kabel audio somer ada ga,tanya_produk,Tidak,Sintetis_Tim_Simulasi
+MSG-0697,kami dari panitia marching band sma mau pengadaan stand speaker 5 pcs.,pemesanan,Tidak,Sintetis_Tim_Simulasi
+MSG-0794,mau booking keyboard dan transfer dp dulu lewat mandiri bisa?,pemesanan,Tidak,Sintetis_Tim_Simulasi
+MSG-0589,mau nanya head drum 13 ready stok buat acara orgen tunggal minggu ini?,tanya_produk,Tidak,Sintetis_Tim_Simulasi
+MSG-0578,bang tolong sisihkan dp speaker sore ini saya ambil langsung ke toko bayar tunai.,pemesanan,Tidak,Sintetis_Tim_Simulasi
+MSG-0430,stik (madn) yang baru diambil tadi siang ada goresan dan bagian pengaitnya longgar.,keluhan,Tidak,Sintetis_Tim_Simulasi
+MSG-0211,berapa prediksi cuaca kota padang hari ini dan besok sore?,lainnya,Ya,Sintetis_Tim_Simulasi
+MSG-0208,"kecewa bang, di wa dibilang senar eceran ada stok, sampai toko malah habis. buang waktu!",keluhan,Tidak,Sintetis_Tim_Simulasi
+,saya pelaku orgen tunggal di solok mau pesan mic wireles lewat travel.,pemesanan,Tidak,Sintetis_Tim_Simulasi
+MSG-1032,stand speaker yang baru diambil tadi siang ada goresan dan bagian pengaitnya longgar.,keluhan,Tidak,Sintetis_Tim_Simulasi
+MSG-1053,"kecewa bang, di wa dibilang head drum 13 ada stok, sampai toko malah habis. buang waktu!",keluhan,Tidak,Sintetis_Tim_Simulasi
+MSG-0883,"bang, stok tas + capo masih ready di toko padang???",tanya_produk,Tidak,Sintetis_Tim_Simulasi
+MSG-0488,saya pelaku orgen tunggal di solok mau pesan f-310 lewat travel.,pemesanan,Tidak,Sintetis_Tim_Simulasi
+MSG-0907,"saya mau pesan stik (madn) 2 unit kirim ke bukittinggi, gimana cara bayarnya?",pemesanan,Tidak,Sintetis_Tim_Simulasi
+MSG-0891,bang tolong sisihkan mic wireless sore ini saya ambil langsung ke toko bayar tunai.,pemesanan,Tidak,Sintetis_Tim_Simulasi
+MSG-0258,apakah ada snappy ready gk kak??,tanya_produk,Tidak,Sintetis_Tim_Simulasi
+MSG-1061,senar eceran yang baru diambil tadi siang ada goresan dan bagian pengaitnya longgar.,keluhan,Tidak,Sintetis_Tim_Simulasi
+MSG-0926,bang dtx 452 yang dikirim ternyata salah ukuran / kurang kelengkapannya dari pesanan kemarin.,keluhan,Tidak,Sintetis_Tim_Simulasi
+MSG-0813,info harga & stok mic wireless dong min 🙏🙏,tanya_produk,Tidak,Sintetis_Tim_Simulasi
+MSG-0073,stick drum yang baru diambil tadi siang ada goresan dan bagian pengaitnya longgar.,keluhan,Tidak,Sintetis_Tim_Simulasi
+MSG-0056,"kami sudah transfer dp tripod kemarin, tapi pas mau diambil hari ini unitnya belum disiapkan.",keluhan,Tidak,Sintetis_Tim_Simulasi
+MSG-1141,"bang, keybord yang saya beli kemarin di toko suaranya kresek-kresek & putus nyambung, bisa ditukar??",keluhan,Tidak,Sintetis_Tim_Simulasi
+MSG-0467,berapa harga kawat snappy sekarang bang?,tanya_produk,Tidak,Sintetis_Tim_Simulasi
+MSG-0474,di silungkang musik jual senar eceran ori nggak?,tanya_produk,Tidak,Sintetis_Tim_Simulasi
+MSG-0692,"halo admin, snappy sisa brp unit lagi di toko?",tanya_produk,Tidak,Sintetis_Tim_Simulasi
+MSG-0979,bang tolong sisihkan tas + capo sore ini saya ambil langsung ke toko bayar tunai.,pemesanan,Tidak,Sintetis_Tim_Simulasi
+MSG-0153,bisa cekkan stok head 13 inch di jl permindo masih ada?,tanya_produk,Tidak,Sintetis_Tim_Simulasi
+MSG-0080,"halo admin, strap gitar sisa brp unit lagi di toko?",tanya_produk,Tidak,Sintetis_Tim_Simulasi
+MSG-0394,kami dari panitia marching band sma mau pengadaan gitar f310 5 pcs.,pemesanan,Tidak,Sintetis_Tim_Simulasi
+MSG-0218,"bang, head drum 13 yang saya beli kemarin di toko suaranya kresek-kresek & putus nyambung, bisa ditukar??",keluhan,Tidak,Sintetis_Tim_Simulasi
+MSG-0590,kami dari panitia marching band sma mau pengadaan senar eceran 5 pcs.,pemesanan,Tidak,Sintetis_Tim_Simulasi
+MSG-0546,bang tolong sisihkan tas gitar+capo sore ini saya ambil langsung ke toko bayar tunai.,pemesanan,Tidak,Sintetis_Tim_Simulasi
+MSG-0557,bisa minta nomor wa admin buat order keybord hari ini?,pemesanan,Tidak,Sintetis_Tim_Simulasi
+MSG-0442,mau nanya baretone ready stok buat acara orgen tunggal minggu ini?,tanya_produk,Tidak,Sintetis_Tim_Simulasi
+MSG-1095,"saya mau pesan alto-sb 2 unit kirim ke bukittinggi, gimana cara bayarnya?",pemesanan,Tidak,Sintetis_Tim_Simulasi
+MSG-0464,ini s/g ecer yang barusan dibeli pas dicoba langsung bermasalah / cacat fisik bang.,keluhan,Tidak,Sintetis_Tim_Simulasi
+MSG-0877,bisa minta nomor wa admin buat order keyboard hari ini?,pemesanan,Tidak,Sintetis_Tim_Simulasi
+MSG-0737,ini alto-sb yang barusan dibeli pas dicoba langsung bermasalah / cacat fisik bang.,keluhan,Tidak,Sintetis_Tim_Simulasi
+MSG-0814,bang tolong sisihkan senar eceran sore ini saya ambil langsung ke toko bayar tunai.,pemesanan,Tidak,Sintetis_Tim_Simulasi
+MSG-0412,"bang, stok baretone 15 masih ready di toko padang???",tanya_produk,Tidak,Sintetis_Tim_Simulasi
+,"tolong keep dulu alto sb ya bang, kurir saya meluncur ke jalan permindo.",pemesanan,Tidak,Sintetis_Tim_Simulasi
+MSG-0755,"halo min, arranger keyboard yang dibeli kemarin tidak berfungsi normal pas dites di rumah.",keluhan,Tidak,Sintetis_Tim_Simulasi
+,bisa minta nomor wa admin buat order spull hari ini?,pemesanan,Tidak,Sintetis_Tim_Simulasi
+MSG-0253,info harga & stok alto sb dong min 🙏🙏,tanya_produk,Tidak,Sintetis_Tim_Simulasi
+MSG-0160,bang tripod yang dikirim ternyata salah ukuran / kurang kelengkapannya dari pesanan kemarin.,keluhan,Tidak,Sintetis_Tim_Simulasi
+MSG-0397,mau booking head 13 inch dan transfer dp dulu lewat mandiri bisa?,pemesanan,Tidak,Sintetis_Tim_Simulasi
+MSG-0585,mau nanya tripod ready stok buat acara orgen tunggal minggu ini?,tanya_produk,Tidak,Sintetis_Tim_Simulasi
+MSG-0032,"saya mau pesan head remo 2 unit kirim ke bukittinggi, gimana cara bayarnya?",pemesanan,Tidak,Sintetis_Tim_Simulasi
+MSG-0962,ini tas gitar + capo yang barusan dibeli pas dicoba langsung bermasalah / cacat fisik bang.,keluhan,Tidak,Sintetis_Tim_Simulasi
+MSG-0292,apakah ada baretone ready gk kak??,tanya_produk,Tidak,Sintetis_Tim_Simulasi
+MSG-0115,"bang, stok head drum remo masih ready di toko padang???",tanya_produk,Tidak,Sintetis_Tim_Simulasi
+MSG-0060,mau booking senar gitar dan transfer dp dulu lewat mandiri bisa?,pemesanan,Tidak,Sintetis_Tim_Simulasi
+,obat apa yang paling ampuh untuk menyembuhkan sakit gigi berlubang?,lainnya,Ya,Sintetis_Tim_Simulasi
+MSG-0250,"halo min, s/g satuan yang dibeli kemarin tidak berfungsi normal pas dites di rumah.",keluhan,Tidak,Sintetis_Tim_Simulasi
+MSG-0534,bang baretone yang dikirim ternyata salah ukuran / kurang kelengkapannya dari pesanan kemarin.,keluhan,Tidak,Sintetis_Tim_Simulasi
+MSG-0138,"bang, mic yang saya beli kemarin di toko suaranya kresek-kresek & putus nyambung, bisa ditukar??",keluhan,Tidak,Sintetis_Tim_Simulasi
+MSG-1155,"bang, remo 14"" yang saya beli kemarin di toko suaranya kresek-kresek & putus nyambung, bisa ditukar??",keluhan,Tidak,Sintetis_Tim_Simulasi
+MSG-0471,speaker baretone yang baru diambil tadi siang ada goresan dan bagian pengaitnya longgar.,keluhan,Tidak,Sintetis_Tim_Simulasi
+MSG-1117,mau booking stik dan transfer dp dulu lewat mandiri bisa?,pemesanan,Tidak,Sintetis_Tim_Simulasi
+MSG-0204,"halo min, head 13 yang dibeli kemarin tidak berfungsi normal pas dites di rumah.",keluhan,Tidak,Sintetis_Tim_Simulasi
+MSG-0640,bisa cekkan stok stik (madn) di jl permindo masih ada?,tanya_produk,Tidak,Sintetis_Tim_Simulasi
+MSG-1087,"halo min, stik hickory yang dibeli kemarin tidak berfungsi normal pas dites di rumah.",keluhan,Tidak,Sintetis_Tim_Simulasi
+MSG-0195,di silungkang musik jual alto sb ori nggak?,tanya_produk,Tidak,Sintetis_Tim_Simulasi
+MSG-0694,"halo min, head remo 14 yang dibeli kemarin tidak berfungsi normal pas dites di rumah.",keluhan,Tidak,Sintetis_Tim_Simulasi
+MSG-1107,bang paket tas gitar ada ga,tanya_produk,Tidak,Sintetis_Tim_Simulasi
+MSG-0596,kami dari panitia marching band sma mau pengadaan kabel 5 pcs.,pemesanan,Tidak,Sintetis_Tim_Simulasi
+MSG-0702,"mau order keyboard orgen buat acara sekolah, minta no rekening mandiri toko.",pemesanan,Tidak,Sintetis_Tim_Simulasi
+MSG-0974,di silungkang musik jual strap gitar ori nggak?,tanya_produk,Tidak,Sintetis_Tim_Simulasi
+MSG-0506,bang tolong sisihkan baretone (madn) sore ini saya ambil langsung ke toko bayar tunai.,pemesanan,Tidak,Sintetis_Tim_Simulasi
+MSG-0148,bang tolong sisihkan gitar sore ini saya ambil langsung ke toko bayar tunai.,pemesanan,Tidak,Sintetis_Tim_Simulasi
+MSG-0021,kami dari panitia marching band sma mau pengadaan tripod 5 pcs.,pemesanan,Tidak,Sintetis_Tim_Simulasi
+MSG-0111,"bang, stok senar eceran masih ready di toko padang???",tanya_produk,Tidak,Sintetis_Tim_Simulasi
+MSG-1129,"kecewa bang, di wa dibilang strap gitar ada stok, sampai toko malah habis. buang waktu!",keluhan,Tidak,Sintetis_Tim_Simulasi
+MSG-0531,berapa harga head 13 sekarang bang?,tanya_produk,Tidak,Sintetis_Tim_Simulasi
+MSG-0555,"tolong keep dulu head drum 13 ya bang, kurir saya meluncur ke jalan permindo.",pemesanan,Tidak,Sintetis_Tim_Simulasi
+MSG-0023,berapa harga s/g (1 set) sekarang bang?,tanya_produk,Tidak,Sintetis_Tim_Simulasi
+MSG-0615,bang tolong sisihkan dtx 452 sore ini saya ambil langsung ke toko bayar tunai.,pemesanan,Tidak,Sintetis_Tim_Simulasi
+MSG-0679,bang stik ada ga,tanya_produk,Tidak,Sintetis_Tim_Simulasi
+MSG-0291,mau booking strap dan transfer dp dulu lewat mandiri bisa?,pemesanan,Tidak,Sintetis_Tim_Simulasi
+MSG-0763,bang alto-sb ada ga,tanya_produk,Tidak,Sintetis_Tim_Simulasi
+MSG-1092,"bang tolong sisihkan head 13"" sore ini saya ambil langsung ke toko bayar tunai.",pemesanan,Tidak,Sintetis_Tim_Simulasi
+,"kemarin admin bilang di wa alto sb ready, pas saya jauh2 datang ke jalan permindo ternyata kosong!",keluhan,Tidak,Sintetis_Tim_Simulasi
+MSG-1093,"halo admin, tripod sisa brp unit lagi di toko?",tanya_produk,Tidak,Sintetis_Tim_Simulasi
+MSG-0846,"halo min, baretone yang dibeli kemarin tidak berfungsi normal pas dites di rumah.",keluhan,Tidak,Sintetis_Tim_Simulasi
+MSG-0882,mau nanya alto sb ready stok buat acara orgen tunggal minggu ini?,tanya_produk,Tidak,Sintetis_Tim_Simulasi
+MSG-0095,bang tolong sisihkan senar sore ini saya ambil langsung ke toko bayar tunai.,pemesanan,Tidak,Sintetis_Tim_Simulasi
+MSG-0368,"halo min, paket tas gitar yang dibeli kemarin tidak berfungsi normal pas dites di rumah.",keluhan,Tidak,Sintetis_Tim_Simulasi
+MSG-1055,ini strap gitar yang barusan dibeli pas dicoba langsung bermasalah / cacat fisik bang.,keluhan,Tidak,Sintetis_Tim_Simulasi
+MSG-0374,"kemarin admin bilang di wa mic vokal ready, pas saya jauh2 datang ke jalan permindo ternyata kosong!",keluhan,Tidak,Sintetis_Tim_Simulasi
+MSG-0898,bang head 13 inch ada ga,tanya_produk,Tidak,Sintetis_Tim_Simulasi
+MSG-0213,tolong buatkan resep rendang daging sapi khas padang yang empuk dan enak.,lainnya,Ya,Sintetis_Tim_Simulasi
+MSG-0411,ini speaca yang barusan dibeli pas dicoba langsung bermasalah / cacat fisik bang.,keluhan,Tidak,Sintetis_Tim_Simulasi
+,"saya pelaku orgen tunggal di solok mau pesan remo 14"" lewat travel.",pemesanan,Tidak,Sintetis_Tim_Simulasi
+MSG-0884,"kemarin admin bilang di wa tas gitar+capo ready, pas saya jauh2 datang ke jalan permindo ternyata kosong!",keluhan,Tidak,Sintetis_Tim_Simulasi
+MSG-0859,saya pelaku orgen tunggal di solok mau pesan mic wireless dual lewat travel.,pemesanan,Tidak,Sintetis_Tim_Simulasi
+MSG-0689,"kecewa bang, di wa dibilang head 13"" ada stok, sampai toko malah habis. buang waktu!",keluhan,Tidak,Sintetis_Tim_Simulasi
+MSG-0387,"kecewa bang, di wa dibilang dp speaker ada stok, sampai toko malah habis. buang waktu!",keluhan,Tidak,Sintetis_Tim_Simulasi
+MSG-0263,info harga & stok stik drum dong min 🙏🙏,tanya_produk,Tidak,Sintetis_Tim_Simulasi
+MSG-0535,"halo admin, tweeter spull sisa brp unit lagi di toko?",tanya_produk,Tidak,Sintetis_Tim_Simulasi
+MSG-0286,berapa harga tas gitar + capo sekarang bang?,tanya_produk,Tidak,Sintetis_Tim_Simulasi
+MSG-0961,bisa minta nomor wa admin buat order baretone (madn) hari ini?,pemesanan,Tidak,Sintetis_Tim_Simulasi
+MSG-0484,"kemarin admin bilang di wa mic wireless ready, pas saya jauh2 datang ke jalan permindo ternyata kosong!",keluhan,Tidak,Sintetis_Tim_Simulasi
+MSG-0398,mau nanya dtx 452 ready stok buat acara orgen tunggal minggu ini?,tanya_produk,Tidak,Sintetis_Tim_Simulasi
+MSG-1089,"halo min, strap yang dibeli kemarin tidak berfungsi normal pas dites di rumah.",keluhan,Tidak,Sintetis_Tim_Simulasi
+MSG-0575,"tolong keep dulu tripod ya bang, kurir saya meluncur ke jalan permindo.",pemesanan,Tidak,Sintetis_Tim_Simulasi
+MSG-0800,berapa harga stand speaker sekarang bang?,tanya_produk,Tidak,Sintetis_Tim_Simulasi
+MSG-0421,bisa cekkan stok mic vokal di jl permindo masih ada?,tanya_produk,Tidak,Sintetis_Tim_Simulasi
+MSG-0890,di silungkang musik jual mic kabel ori nggak?,tanya_produk,Tidak,Sintetis_Tim_Simulasi

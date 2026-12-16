@@ -1,0 +1,2 @@
+transaction_id,tanggal,product_id,qty_terjual,harga_satuan,uang_masuk,uang_keluar,metode_bayar,status_pembayaran,sumber_data
+TRX-TEST-001,2026-10-31,PRD-001,2,7600000.0,15200000.0,0.0,Transfer Mandiri,Lunas,Uji_Dashboard

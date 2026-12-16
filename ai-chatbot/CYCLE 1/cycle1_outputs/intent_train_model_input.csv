@@ -1,0 +1,501 @@
+teks_clean,intent_label
+berapa harga mic sekarang bang?,tanya_produk
+mau booking stand speaker dan transfer dp dulu lewat mandiri bisa?,pemesanan
+bang stik (madn) ada ga,tanya_produk
+"kecewa bang, di wa dibilang head 13 ada stok, sampai toko malah habis. buang waktu!",keluhan
+bisa minta nomor wa admin buat order head remo hari ini?,pemesanan
+bisa minta nomor wa admin buat order stand speaker hari ini?,pemesanan
+"kemarin admin bilang di wa dp speaker ready, pas saya jauh2 datang ke jalan permindo ternyata kosong!",keluhan
+"halo admin, stick drum sisa brp unit lagi di toko?",tanya_produk
+"kecewa bang, di wa dibilang speaca ada stok, sampai toko malah habis. buang waktu!",keluhan
+"bang, senar gitar yang saya beli kemarin di toko suaranya kresek-kresek & putus nyambung, bisa ditukar??",keluhan
+bisa cekkan stok subwoofer alto di jl permindo masih ada?,tanya_produk
+"kami sudah transfer dp head 13 inch kemarin, tapi pas mau diambil hari ini unitnya belum disiapkan.",keluhan
+alto-sb yang baru diambil tadi siang ada goresan dan bagian pengaitnya longgar.,keluhan
+"tolong keep dulu mandiri alto sb ya bang, kurir saya meluncur ke jalan permindo.",pemesanan
+"halo min, kabel somer yang dibeli kemarin tidak berfungsi normal pas dites di rumah.",keluhan
+mau nanya mic ready stok buat acara orgen tunggal minggu ini?,tanya_produk
+mau booking stik drum dan transfer dp dulu lewat mandiri bisa?,pemesanan
+kami dari panitia marching band sma mau pengadaan head drum 13 5 pcs.,pemesanan
+bang head 13 ada ga,tanya_produk
+saya pelaku orgen tunggal di solok mau pesan alto sb lewat travel.,pemesanan
+apakah ada strap gitar ready gk kak??,tanya_produk
+apakah ada mic wireless ready gk kak??,tanya_produk
+"mau order yamaha dtx452 buat acara sekolah, minta no rekening mandiri toko.",pemesanan
+bisa cekkan stok head drum 13 di jl permindo masih ada?,tanya_produk
+bisa cekkan stok senar eceran di jl permindo masih ada?,tanya_produk
+"saya mau pesan strap gitar 2 unit kirim ke bukittinggi, gimana cara bayarnya?",pemesanan
+saya pelaku orgen tunggal di solok mau pesan s/g no 1 lewat travel.,pemesanan
+s/g no 1 yang baru diambil tadi siang ada goresan dan bagian pengaitnya longgar.,keluhan
+"halo min, tas + capo yang dibeli kemarin tidak berfungsi normal pas dites di rumah.",keluhan
+apakah ada keyboard orgen ready gk kak??,tanya_produk
+bang s/g ada ga,tanya_produk
+mau booking strap gitar dan transfer dp dulu lewat mandiri bisa?,pemesanan
+di silungkang musik jual head drum 13 ori nggak?,tanya_produk
+ini mic wireless dual yang barusan dibeli pas dicoba langsung bermasalah / cacat fisik bang.,keluhan
+f-310 yang baru diambil tadi siang ada goresan dan bagian pengaitnya longgar.,keluhan
+mau booking sabuk gitar dan transfer dp dulu lewat mandiri bisa?,pemesanan
+mau nanya keyboard orgen ready stok buat acara orgen tunggal minggu ini?,tanya_produk
+mic yang baru diambil tadi siang ada goresan dan bagian pengaitnya longgar.,keluhan
+bang tolong sisihkan keybord sore ini saya ambil langsung ke toko bayar tunai.,pemesanan
+"kecewa bang, di wa dibilang mic wireless ada stok, sampai toko malah habis. buang waktu!",keluhan
+"bang, sabuk gitar yang saya beli kemarin di toko suaranya kresek-kresek & putus nyambung, bisa ditukar??",keluhan
+"berapa harga head 13"" sekarang bang?",tanya_produk
+"halo min, snapy yang dibeli kemarin tidak berfungsi normal pas dites di rumah.",keluhan
+apakah ada head drum remo ready gk kak??,tanya_produk
+kami dari panitia marching band sma mau pengadaan s/g 5 pcs.,pemesanan
+snappy yang baru diambil tadi siang ada goresan dan bagian pengaitnya longgar.,keluhan
+"tolong keep dulu mic wireless dual ya bang, kurir saya meluncur ke jalan permindo.",pemesanan
+saya pelaku orgen tunggal di solok mau pesan snappy lewat travel.,pemesanan
+"halo min, mic yang dibeli kemarin tidak berfungsi normal pas dites di rumah.",keluhan
+info harga & stok tripod speaker dong min 🙏🙏,tanya_produk
+info harga & stok strap gitar dong min 🙏🙏,tanya_produk
+berapa harga senar akustik sekarang bang?,tanya_produk
+"halo min, s/g ecer yang dibeli kemarin tidak berfungsi normal pas dites di rumah.",keluhan
+dtx 452 yang baru diambil tadi siang ada goresan dan bagian pengaitnya longgar.,keluhan
+"bang, dtx 452 yang saya beli kemarin di toko suaranya kresek-kresek & putus nyambung, bisa ditukar??",keluhan
+bisa minta nomor wa admin buat order s/g ecer hari ini?,pemesanan
+"saya mau pesan head 13 2 unit kirim ke bukittinggi, gimana cara bayarnya?",pemesanan
+ini baretone yang barusan dibeli pas dicoba langsung bermasalah / cacat fisik bang.,keluhan
+apakah hari minggu toko tetap buka seperti biasa bang?,lainnya
+"halo min, mic wireles yang dibeli kemarin tidak berfungsi normal pas dites di rumah.",keluhan
+"bang, stik drum yang saya beli kemarin di toko suaranya kresek-kresek & putus nyambung, bisa ditukar??",keluhan
+"bang remo 14"" ada ga",tanya_produk
+saya pelaku orgen tunggal di solok mau pesan s/g ecer lewat travel.,pemesanan
+bang tolong sisihkan alto sb sore ini saya ambil langsung ke toko bayar tunai.,pemesanan
+mau nanya speaca ready stok buat acara orgen tunggal minggu ini?,tanya_produk
+silungkang musik melayani pengiriman ke luar sumatera barat juga nggak?,lainnya
+"kami sudah transfer dp drum elektrik dtx kemarin, tapi pas mau diambil hari ini unitnya belum disiapkan.",keluhan
+bang tolong sisihkan alto-sb sore ini saya ambil langsung ke toko bayar tunai.,pemesanan
+"kami sudah transfer dp tas gitar + capo kemarin, tapi pas mau diambil hari ini unitnya belum disiapkan.",keluhan
+bang head remo ada ga,tanya_produk
+siapa calon presiden yang paling populer menurut survei politik terbaru?,lainnya
+"halo min, tripod yang dibeli kemarin tidak berfungsi normal pas dites di rumah.",keluhan
+berapa harga alto sb sekarang bang?,tanya_produk
+kami dari panitia marching band sma mau pengadaan baretone (madn) 5 pcs.,pemesanan
+"kami sudah transfer dp head 13 kemarin, tapi pas mau diambil hari ini unitnya belum disiapkan.",keluhan
+di silungkang musik jual tripod ori nggak?,tanya_produk
+"kami sudah transfer dp spull speaker kemarin, tapi pas mau diambil hari ini unitnya belum disiapkan.",keluhan
+bang tolong sisihkan snapy sore ini saya ambil langsung ke toko bayar tunai.,pemesanan
+ini gitar f310 yang barusan dibeli pas dicoba langsung bermasalah / cacat fisik bang.,keluhan
+ini gitar akustik yang barusan dibeli pas dicoba langsung bermasalah / cacat fisik bang.,keluhan
+mau booking kabel sommer dan transfer dp dulu lewat mandiri bisa?,pemesanan
+di silungkang musik jual tas gitar+capo ori nggak?,tanya_produk
+"halo admin, alto sb sisa brp unit lagi di toko?",tanya_produk
+"mau order tweeter spull buat acara sekolah, minta no rekening mandiri toko.",pemesanan
+"tolong keep dulu mic ya bang, kurir saya meluncur ke jalan permindo.",pemesanan
+nomor whatsapp resmi sales marketing silungkang musik berapa ya?,lainnya
+apakah ada strap ready gk kak??,tanya_produk
+alamat lengkap toko silungkang musik di jalan permindo padang sebelah mana?,lainnya
+"halo min, mandiri alto sb yang dibeli kemarin tidak berfungsi normal pas dites di rumah.",keluhan
+mau booking baretone (madn) dan transfer dp dulu lewat mandiri bisa?,pemesanan
+info harga & stok f-310 dong min 🙏🙏,tanya_produk
+"tolong keep dulu senar eceran ya bang, kurir saya meluncur ke jalan permindo.",pemesanan
+bang snappy ada ga,tanya_produk
+"kami dari panitia marching band sma mau pengadaan head 13"" 5 pcs.",pemesanan
+bisa cekkan stok snappy di jl permindo masih ada?,tanya_produk
+strap yang baru diambil tadi siang ada goresan dan bagian pengaitnya longgar.,keluhan
+kami dari panitia marching band sma mau pengadaan mic wireles 5 pcs.,pemesanan
+"kami sudah transfer dp kabel kemarin, tapi pas mau diambil hari ini unitnya belum disiapkan.",keluhan
+bang subwoofer alto ada ga,tanya_produk
+saya pelaku orgen tunggal di solok mau pesan tripod speaker lewat travel.,pemesanan
+ini head remo yang barusan dibeli pas dicoba langsung bermasalah / cacat fisik bang.,keluhan
+"bang, baretone yang saya beli kemarin di toko suaranya kresek-kresek & putus nyambung, bisa ditukar??",keluhan
+bang tolong sisihkan strap sore ini saya ambil langsung ke toko bayar tunai.,pemesanan
+spull yang baru diambil tadi siang ada goresan dan bagian pengaitnya longgar.,keluhan
+apakah ada dtx 452 ready gk kak??,tanya_produk
+"bang, stok mic wireless masih ready di toko padang???",tanya_produk
+"mau order mic buat acara sekolah, minta no rekening mandiri toko.",pemesanan
+di silungkang musik jual mic ori nggak?,tanya_produk
+"kami sudah transfer dp keybord kemarin, tapi pas mau diambil hari ini unitnya belum disiapkan.",keluhan
+"bang, stok spull masih ready di toko padang???",tanya_produk
+"kami sudah transfer dp alto sb kemarin, tapi pas mau diambil hari ini unitnya belum disiapkan.",keluhan
+"tolong keep dulu subwoofer alto ya bang, kurir saya meluncur ke jalan permindo.",pemesanan
+"halo admin, s/g ecer sisa brp unit lagi di toko?",tanya_produk
+ini stik (madn) yang barusan dibeli pas dicoba langsung bermasalah / cacat fisik bang.,keluhan
+"kami sudah transfer dp dtx-452k kemarin, tapi pas mau diambil hari ini unitnya belum disiapkan.",keluhan
+"kemarin admin bilang di wa s/g ready, pas saya jauh2 datang ke jalan permindo ternyata kosong!",keluhan
+mau booking kawat snappy dan transfer dp dulu lewat mandiri bisa?,pemesanan
+bang tolong sisihkan f-310 sore ini saya ambil langsung ke toko bayar tunai.,pemesanan
+"halo min, s/g yang dibeli kemarin tidak berfungsi normal pas dites di rumah.",keluhan
+kami dari panitia marching band sma mau pengadaan head 13 inch 5 pcs.,pemesanan
+tolong kerjakan soal matematika integral dan turunan fungsi berikut ini.,lainnya
+bang mic vokal ada ga,tanya_produk
+"tolong keep dulu speaker baretone ya bang, kurir saya meluncur ke jalan permindo.",pemesanan
+bang stik hickory ada ga,tanya_produk
+ini head 13 yang barusan dibeli pas dicoba langsung bermasalah / cacat fisik bang.,keluhan
+"saya mau pesan mic 2 unit kirim ke bukittinggi, gimana cara bayarnya?",pemesanan
+mau nanya yamaha dtx452 ready stok buat acara orgen tunggal minggu ini?,tanya_produk
+"kemarin admin bilang di wa head drum remo ready, pas saya jauh2 datang ke jalan permindo ternyata kosong!",keluhan
+mau booking tripod speaker dan transfer dp dulu lewat mandiri bisa?,pemesanan
+bang s/g (1 set) ada ga,tanya_produk
+di silungkang musik jual mic wireles ori nggak?,tanya_produk
+apakah ada s/g no 1 ready gk kak??,tanya_produk
+mau nanya tweeter spull ready stok buat acara orgen tunggal minggu ini?,tanya_produk
+"bang, s/g yang saya beli kemarin di toko suaranya kresek-kresek & putus nyambung, bisa ditukar??",keluhan
+saya pelaku orgen tunggal di solok mau pesan s/g lewat travel.,pemesanan
+apakah ada mic wireles ready gk kak??,tanya_produk
+"kemarin admin bilang di wa strap gitar ready, pas saya jauh2 datang ke jalan permindo ternyata kosong!",keluhan
+berapa harga strap gitar sekarang bang?,tanya_produk
+info harga & stok stik hickory dong min 🙏🙏,tanya_produk
+"tolong keep dulu gitar ya bang, kurir saya meluncur ke jalan permindo.",pemesanan
+apakah ada spull ready gk kak??,tanya_produk
+ini dtx 452 yang barusan dibeli pas dicoba langsung bermasalah / cacat fisik bang.,keluhan
+"bang head 13"" yang dikirim ternyata salah ukuran / kurang kelengkapannya dari pesanan kemarin.",keluhan
+ini gitar yang barusan dibeli pas dicoba langsung bermasalah / cacat fisik bang.,keluhan
+"halo admin, head drum 13 sisa brp unit lagi di toko?",tanya_produk
+ini tripod yang barusan dibeli pas dicoba langsung bermasalah / cacat fisik bang.,keluhan
+mau booking dtx 452 dan transfer dp dulu lewat mandiri bisa?,pemesanan
+berapa harga mic wireless dual sekarang bang?,tanya_produk
+"kecewa bang, di wa dibilang tas gitar + capo ada stok, sampai toko malah habis. buang waktu!",keluhan
+apakah ada tripod ready gk kak??,tanya_produk
+bang tolong sisihkan kabel sore ini saya ambil langsung ke toko bayar tunai.,pemesanan
+bisa minta nomor wa admin buat order s/g hari ini?,pemesanan
+sabuk gitar yang baru diambil tadi siang ada goresan dan bagian pengaitnya longgar.,keluhan
+kami dari panitia marching band sma mau pengadaan mic 5 pcs.,pemesanan
+apakah ada cabel ready gk kak??,tanya_produk
+"kami sudah transfer dp s/g kemarin, tapi pas mau diambil hari ini unitnya belum disiapkan.",keluhan
+bang tolong sisihkan kawat snappy sore ini saya ambil langsung ke toko bayar tunai.,pemesanan
+"tolong keep dulu mic kabel ya bang, kurir saya meluncur ke jalan permindo.",pemesanan
+"saya mau pesan alto sb 2 unit kirim ke bukittinggi, gimana cara bayarnya?",pemesanan
+berapa harga head drum remo sekarang bang?,tanya_produk
+"bang, stok speaker baretone masih ready di toko padang???",tanya_produk
+"mau order dtx-452k buat acara sekolah, minta no rekening mandiri toko.",pemesanan
+kami dari panitia marching band sma mau pengadaan subwoofer alto 5 pcs.,pemesanan
+info harga & stok tripod dong min 🙏🙏,tanya_produk
+"terima kasih banyak bang atas pelayanannya, barang sudah sampai aman 🙏",lainnya
+"bisa cekkan stok head 13"" di jl permindo masih ada?",tanya_produk
+di silungkang musik jual keybord ori nggak?,tanya_produk
+"mau booking remo 14"" dan transfer dp dulu lewat mandiri bisa?",pemesanan
+bisa cekkan stok baretone di jl permindo masih ada?,tanya_produk
+bang tripod ada ga,tanya_produk
+bang gitar yang dikirim ternyata salah ukuran / kurang kelengkapannya dari pesanan kemarin.,keluhan
+"saya mau pesan spull 2 unit kirim ke bukittinggi, gimana cara bayarnya?",pemesanan
+"mau order gitar akustik buat acara sekolah, minta no rekening mandiri toko.",pemesanan
+di silungkang musik jual mic vokal ori nggak?,tanya_produk
+"mau order s/g buat acara sekolah, minta no rekening mandiri toko.",pemesanan
+"saya mau pesan arranger keyboard 2 unit kirim ke bukittinggi, gimana cara bayarnya?",pemesanan
+"bang, mic kabel yang saya beli kemarin di toko suaranya kresek-kresek & putus nyambung, bisa ditukar??",keluhan
+"kecewa bang, di wa dibilang s/g ada stok, sampai toko malah habis. buang waktu!",keluhan
+bang tweeter spull yang dikirim ternyata salah ukuran / kurang kelengkapannya dari pesanan kemarin.,keluhan
+"halo min, keyboard orgen yang dibeli kemarin tidak berfungsi normal pas dites di rumah.",keluhan
+"bang, strap gitar yang saya beli kemarin di toko suaranya kresek-kresek & putus nyambung, bisa ditukar??",keluhan
+"kecewa bang, di wa dibilang baretone 15"" ada stok, sampai toko malah habis. buang waktu!",keluhan
+"kami sudah transfer dp mic wireless dual kemarin, tapi pas mau diambil hari ini unitnya belum disiapkan.",keluhan
+mau booking spull speaker dan transfer dp dulu lewat mandiri bisa?,pemesanan
+"tolong keep dulu strap gitar ya bang, kurir saya meluncur ke jalan permindo.",pemesanan
+"kemarin admin bilang di wa tripod speaker ready, pas saya jauh2 datang ke jalan permindo ternyata kosong!",keluhan
+bang dtx 452 ada ga,tanya_produk
+"kami sudah transfer dp gitar akustik kemarin, tapi pas mau diambil hari ini unitnya belum disiapkan.",keluhan
+tas gitar + capo yang baru diambil tadi siang ada goresan dan bagian pengaitnya longgar.,keluhan
+bang kawat snappy ada ga,tanya_produk
+"halo min, dtx 452 yang dibeli kemarin tidak berfungsi normal pas dites di rumah.",keluhan
+bang mic yang dikirim ternyata salah ukuran / kurang kelengkapannya dari pesanan kemarin.,keluhan
+"halo min, head 13 inch yang dibeli kemarin tidak berfungsi normal pas dites di rumah.",keluhan
+"saya mau pesan spull speaker 2 unit kirim ke bukittinggi, gimana cara bayarnya?",pemesanan
+"kecewa bang, di wa dibilang head remo 14 ada stok, sampai toko malah habis. buang waktu!",keluhan
+bisa minta nomor wa admin buat order paket tas gitar hari ini?,pemesanan
+bang tolong sisihkan mandiri alto sb sore ini saya ambil langsung ke toko bayar tunai.,pemesanan
+"remo 14"" yang baru diambil tadi siang ada goresan dan bagian pengaitnya longgar.",keluhan
+bang tweeter spull ada ga,tanya_produk
+"halo admin, paket tas gitar sisa brp unit lagi di toko?",tanya_produk
+"halo min, snappy yang dibeli kemarin tidak berfungsi normal pas dites di rumah.",keluhan
+"halo admin, tas gitar + capo sisa brp unit lagi di toko?",tanya_produk
+mau nanya subwoofer alto ready stok buat acara orgen tunggal minggu ini?,tanya_produk
+apakah ada head 13 inch ready gk kak??,tanya_produk
+bang f-310 yang dikirim ternyata salah ukuran / kurang kelengkapannya dari pesanan kemarin.,keluhan
+metode pembayaran di toko bisa pakai transfer mandiri atau harus tunai?,lainnya
+"kami sudah transfer dp dtx 452 kemarin, tapi pas mau diambil hari ini unitnya belum disiapkan.",keluhan
+berapa harga yamaha f310 sekarang bang?,tanya_produk
+kami dari panitia marching band sma mau pengadaan tweeter spull 5 pcs.,pemesanan
+rekomendasikan tempat wisata pantai terbaik di bali selain kuta.,lainnya
+bisa minta nomor wa admin buat order gitar hari ini?,pemesanan
+"saya mau pesan mic kabel 2 unit kirim ke bukittinggi, gimana cara bayarnya?",pemesanan
+kami dari panitia marching band sma mau pengadaan dtx-452k 5 pcs.,pemesanan
+"tolong keep dulu kabel audio somer ya bang, kurir saya meluncur ke jalan permindo.",pemesanan
+bang f-310 ada ga,tanya_produk
+bisa cekkan stok dtx-452k di jl permindo masih ada?,tanya_produk
+mau nanya mandiri alto sb ready stok buat acara orgen tunggal minggu ini?,tanya_produk
+"kemarin admin bilang di wa spull ready, pas saya jauh2 datang ke jalan permindo ternyata kosong!",keluhan
+"halo min, gitar yang dibeli kemarin tidak berfungsi normal pas dites di rumah.",keluhan
+bisa minta nomor wa admin buat order drum elektrik dtx hari ini?,pemesanan
+kabel yang baru diambil tadi siang ada goresan dan bagian pengaitnya longgar.,keluhan
+di silungkang musik jual mic wireless ori nggak?,tanya_produk
+apakah ada baretone (madn) ready gk kak??,tanya_produk
+"kami sudah transfer dp sabuk gitar kemarin, tapi pas mau diambil hari ini unitnya belum disiapkan.",keluhan
+bisa cekkan stok mic di jl permindo masih ada?,tanya_produk
+"kemarin admin bilang di wa gitar akustik ready, pas saya jauh2 datang ke jalan permindo ternyata kosong!",keluhan
+mau nanya s/g ecer ready stok buat acara orgen tunggal minggu ini?,tanya_produk
+bang s/g satuan ada ga,tanya_produk
+di silungkang musik jual snapy ori nggak?,tanya_produk
+"halo min, mic wireless yang dibeli kemarin tidak berfungsi normal pas dites di rumah.",keluhan
+"tolong keep dulu kawat snappy ya bang, kurir saya meluncur ke jalan permindo.",pemesanan
+"kami sudah transfer dp spull kemarin, tapi pas mau diambil hari ini unitnya belum disiapkan.",keluhan
+"saya mau pesan kawat snappy 2 unit kirim ke bukittinggi, gimana cara bayarnya?",pemesanan
+bisa cekkan stok s/g di jl permindo masih ada?,tanya_produk
+mau nanya s/g (1 set) ready stok buat acara orgen tunggal minggu ini?,tanya_produk
+"mau order tripod speaker buat acara sekolah, minta no rekening mandiri toko.",pemesanan
+"bang, stok yamaha f310 masih ready di toko padang???",tanya_produk
+"di silungkang musik jual remo 14"" ori nggak?",tanya_produk
+bang stand speaker ada ga,tanya_produk
+berapa harga sabuk gitar sekarang bang?,tanya_produk
+"halo min, tas gitar + capo yang dibeli kemarin tidak berfungsi normal pas dites di rumah.",keluhan
+bang tolong sisihkan spull sore ini saya ambil langsung ke toko bayar tunai.,pemesanan
+bisa cekkan stok tweeter spull di jl permindo masih ada?,tanya_produk
+bang yamaha dtx452 yang dikirim ternyata salah ukuran / kurang kelengkapannya dari pesanan kemarin.,keluhan
+bang s/g yang dikirim ternyata salah ukuran / kurang kelengkapannya dari pesanan kemarin.,keluhan
+bang tolong sisihkan sabuk gitar sore ini saya ambil langsung ke toko bayar tunai.,pemesanan
+kami dari panitia marching band sma mau pengadaan stick drum 5 pcs.,pemesanan
+"mau order stik hickory buat acara sekolah, minta no rekening mandiri toko.",pemesanan
+"tolong keep dulu s/g ya bang, kurir saya meluncur ke jalan permindo.",pemesanan
+"mau order spull buat acara sekolah, minta no rekening mandiri toko.",pemesanan
+"bang, stok stik masih ready di toko padang???",tanya_produk
+"kecewa bang, di wa dibilang keyboard orgen ada stok, sampai toko malah habis. buang waktu!",keluhan
+"bang, spull yang saya beli kemarin di toko suaranya kresek-kresek & putus nyambung, bisa ditukar??",keluhan
+"bang, snappy yang saya beli kemarin di toko suaranya kresek-kresek & putus nyambung, bisa ditukar??",keluhan
+saya pelaku orgen tunggal di solok mau pesan keyboard lewat travel.,pemesanan
+kami dari panitia marching band sma mau pengadaan snappy 5 pcs.,pemesanan
+"mau order tas + capo buat acara sekolah, minta no rekening mandiri toko.",pemesanan
+mau nanya strap ready stok buat acara orgen tunggal minggu ini?,tanya_produk
+kami dari panitia marching band sma mau pengadaan tas gitar + capo 5 pcs.,pemesanan
+"mau order tas gitar + capo buat acara sekolah, minta no rekening mandiri toko.",pemesanan
+bisa cekkan stok kabel di jl permindo masih ada?,tanya_produk
+info harga & stok strap dong min 🙏🙏,tanya_produk
+mau booking cabel dan transfer dp dulu lewat mandiri bisa?,pemesanan
+saya pelaku orgen tunggal di solok mau pesan spull lewat travel.,pemesanan
+head 13 inch yang baru diambil tadi siang ada goresan dan bagian pengaitnya longgar.,keluhan
+mau nanya kabel somer ready stok buat acara orgen tunggal minggu ini?,tanya_produk
+"saya mau pesan s/g (1 set) 2 unit kirim ke bukittinggi, gimana cara bayarnya?",pemesanan
+"bang, stok alto sb masih ready di toko padang???",tanya_produk
+ini senar yang barusan dibeli pas dicoba langsung bermasalah / cacat fisik bang.,keluhan
+kami dari panitia marching band sma mau pengadaan tripod speaker 5 pcs.,pemesanan
+bisa minta nomor wa admin buat order dp speaker hari ini?,pemesanan
+"kemarin admin bilang di wa dtx 452 ready, pas saya jauh2 datang ke jalan permindo ternyata kosong!",keluhan
+bang tolong sisihkan s/g sore ini saya ambil langsung ke toko bayar tunai.,pemesanan
+ini s/g satuan yang barusan dibeli pas dicoba langsung bermasalah / cacat fisik bang.,keluhan
+kabel somer yang baru diambil tadi siang ada goresan dan bagian pengaitnya longgar.,keluhan
+ini keyboard orgen yang barusan dibeli pas dicoba langsung bermasalah / cacat fisik bang.,keluhan
+"bang, stok snappy masih ready di toko padang???",tanya_produk
+bisa minta nomor wa admin buat order alto sb hari ini?,pemesanan
+"halo min, stand speaker yang dibeli kemarin tidak berfungsi normal pas dites di rumah.",keluhan
+bisa cekkan stok stik hickory di jl permindo masih ada?,tanya_produk
+"saya mau pesan gitar akustik 2 unit kirim ke bukittinggi, gimana cara bayarnya?",pemesanan
+ini kabel yang barusan dibeli pas dicoba langsung bermasalah / cacat fisik bang.,keluhan
+kami dari panitia marching band sma mau pengadaan kawat snappy 5 pcs.,pemesanan
+berapa harga stick drum sekarang bang?,tanya_produk
+bisa minta nomor wa admin buat order s/g no 1 hari ini?,pemesanan
+"berapa harga baretone 15"" sekarang bang?",tanya_produk
+berapa harga mic vokal sekarang bang?,tanya_produk
+berapa harga s/g ecer sekarang bang?,tanya_produk
+"tolong keep dulu dtx-452k ya bang, kurir saya meluncur ke jalan permindo.",pemesanan
+apakah ada tas + capo ready gk kak??,tanya_produk
+"bang, tripod speaker yang saya beli kemarin di toko suaranya kresek-kresek & putus nyambung, bisa ditukar??",keluhan
+bagaimana cara mengajukan pinjaman kpr rumah subsidi di bank?,lainnya
+"bang, gitar yang saya beli kemarin di toko suaranya kresek-kresek & putus nyambung, bisa ditukar??",keluhan
+"halo admin, strap sisa brp unit lagi di toko?",tanya_produk
+saya pelaku orgen tunggal di solok mau pesan arranger keyboard lewat travel.,pemesanan
+bang tolong sisihkan kabel somer sore ini saya ambil langsung ke toko bayar tunai.,pemesanan
+mau nanya gitar ready stok buat acara orgen tunggal minggu ini?,tanya_produk
+"kecewa bang, di wa dibilang drum elektrik dtx ada stok, sampai toko malah habis. buang waktu!",keluhan
+bang sabuk gitar ada ga,tanya_produk
+keyboard yang baru diambil tadi siang ada goresan dan bagian pengaitnya longgar.,keluhan
+"kami sudah transfer dp mic wireless kemarin, tapi pas mau diambil hari ini unitnya belum disiapkan.",keluhan
+berapa harga mic wireles sekarang bang?,tanya_produk
+saya pelaku orgen tunggal di solok mau pesan head remo lewat travel.,pemesanan
+bang tolong sisihkan baretone sore ini saya ambil langsung ke toko bayar tunai.,pemesanan
+"mau order kabel sommer buat acara sekolah, minta no rekening mandiri toko.",pemesanan
+di silungkang musik jual s/g ori nggak?,tanya_produk
+bang strap gitar ada ga,tanya_produk
+mau booking snapy dan transfer dp dulu lewat mandiri bisa?,pemesanan
+ini snappy yang barusan dibeli pas dicoba langsung bermasalah / cacat fisik bang.,keluhan
+saya pelaku orgen tunggal di solok mau pesan mic lewat travel.,pemesanan
+"kami sudah transfer dp head drum 13 kemarin, tapi pas mau diambil hari ini unitnya belum disiapkan.",keluhan
+"halo admin, mic kabel sisa brp unit lagi di toko?",tanya_produk
+ini head remo 14 yang barusan dibeli pas dicoba langsung bermasalah / cacat fisik bang.,keluhan
+saya pelaku orgen tunggal di solok mau pesan drum elektrik dtx lewat travel.,pemesanan
+"kemarin admin bilang di wa keyboard orgen ready, pas saya jauh2 datang ke jalan permindo ternyata kosong!",keluhan
+berapa harga kabel somer sekarang bang?,tanya_produk
+"halo admin, dtx-452k sisa brp unit lagi di toko?",tanya_produk
+"tolong keep dulu keyboard ya bang, kurir saya meluncur ke jalan permindo.",pemesanan
+apakah ada stand speaker ready gk kak??,tanya_produk
+"halo min, spull yang dibeli kemarin tidak berfungsi normal pas dites di rumah.",keluhan
+bisa minta nomor wa admin buat order mic hari ini?,pemesanan
+bisa minta nomor wa admin buat order head drum 13 hari ini?,pemesanan
+"kecewa bang, di wa dibilang dtx 452 ada stok, sampai toko malah habis. buang waktu!",keluhan
+bisa minta nomor wa admin buat order mandiri alto sb hari ini?,pemesanan
+di silungkang musik jual kabel ori nggak?,tanya_produk
+bang s/g ecer yang dikirim ternyata salah ukuran / kurang kelengkapannya dari pesanan kemarin.,keluhan
+"bang, stok strap masih ready di toko padang???",tanya_produk
+"halo min, kabel audio somer yang dibeli kemarin tidak berfungsi normal pas dites di rumah.",keluhan
+"tolong keep dulu head 13 ya bang, kurir saya meluncur ke jalan permindo.",pemesanan
+s/g yang baru diambil tadi siang ada goresan dan bagian pengaitnya longgar.,keluhan
+tolong terjemahkan cerpen bahasa inggris ini ke dalam bahasa jepang.,lainnya
+saya pelaku orgen tunggal di solok mau pesan tas gitar + capo lewat travel.,pemesanan
+"saya mau pesan tripod 2 unit kirim ke bukittinggi, gimana cara bayarnya?",pemesanan
+"bang, stok keyboard orgen masih ready di toko padang???",tanya_produk
+"bang, stok tripod masih ready di toko padang???",tanya_produk
+berapa harga subwoofer alto sekarang bang?,tanya_produk
+kami dari panitia marching band sma mau pengadaan head 13 5 pcs.,pemesanan
+"mau booking head 13"" dan transfer dp dulu lewat mandiri bisa?",pemesanan
+mau nanya stand speaker ready stok buat acara orgen tunggal minggu ini?,tanya_produk
+info harga & stok stik (madn) dong min 🙏🙏,tanya_produk
+ini spull yang barusan dibeli pas dicoba langsung bermasalah / cacat fisik bang.,keluhan
+"kemarin admin bilang di wa tas + capo ready, pas saya jauh2 datang ke jalan permindo ternyata kosong!",keluhan
+"bang, head 13 yang saya beli kemarin di toko suaranya kresek-kresek & putus nyambung, bisa ditukar??",keluhan
+mau nanya head 13 inch ready stok buat acara orgen tunggal minggu ini?,tanya_produk
+info harga & stok baretone 15 dong min 🙏🙏,tanya_produk
+"tolong keep dulu tripod speaker ya bang, kurir saya meluncur ke jalan permindo.",pemesanan
+"bang, stok mic wireless dual masih ready di toko padang???",tanya_produk
+bang tolong sisihkan tripod sore ini saya ambil langsung ke toko bayar tunai.,pemesanan
+"halo min, head remo yang dibeli kemarin tidak berfungsi normal pas dites di rumah.",keluhan
+"mau order head remo buat acara sekolah, minta no rekening mandiri toko.",pemesanan
+bisa cekkan stok gitar di jl permindo masih ada?,tanya_produk
+saya pelaku orgen tunggal di solok mau pesan strap gitar lewat travel.,pemesanan
+bang tolong sisihkan stik drum sore ini saya ambil langsung ke toko bayar tunai.,pemesanan
+berapa harga cabel sekarang bang?,tanya_produk
+kami dari panitia marching band sma mau pengadaan snapy 5 pcs.,pemesanan
+kami dari panitia marching band sma mau pengadaan speaca 5 pcs.,pemesanan
+bisa cekkan stok strap gitar di jl permindo masih ada?,tanya_produk
+ini s/g yang barusan dibeli pas dicoba langsung bermasalah / cacat fisik bang.,keluhan
+"kemarin admin bilang di wa head drum 13 ready, pas saya jauh2 datang ke jalan permindo ternyata kosong!",keluhan
+"mau order tas gitar+capo buat acara sekolah, minta no rekening mandiri toko.",pemesanan
+ini tas + capo yang barusan dibeli pas dicoba langsung bermasalah / cacat fisik bang.,keluhan
+"kami sudah transfer dp yamaha f310 kemarin, tapi pas mau diambil hari ini unitnya belum disiapkan.",keluhan
+"bang, keyboard yang saya beli kemarin di toko suaranya kresek-kresek & putus nyambung, bisa ditukar??",keluhan
+"kemarin admin bilang di wa speaca ready, pas saya jauh2 datang ke jalan permindo ternyata kosong!",keluhan
+"apakah ada baretone 15"" ready gk kak??",tanya_produk
+"kami sudah transfer dp s/g no 1 kemarin, tapi pas mau diambil hari ini unitnya belum disiapkan.",keluhan
+mau booking tas + capo dan transfer dp dulu lewat mandiri bisa?,pemesanan
+"mau order dtx 452 buat acara sekolah, minta no rekening mandiri toko.",pemesanan
+mau booking spull dan transfer dp dulu lewat mandiri bisa?,pemesanan
+bisa cekkan stok head drum remo di jl permindo masih ada?,tanya_produk
+bang senar eceran yang dikirim ternyata salah ukuran / kurang kelengkapannya dari pesanan kemarin.,keluhan
+di silungkang musik jual stik (madn) ori nggak?,tanya_produk
+"bang, stok kabel somer (madn) masih ready di toko padang???",tanya_produk
+"kecewa bang, di wa dibilang mic kabel ada stok, sampai toko malah habis. buang waktu!",keluhan
+"kemarin admin bilang di wa mic wireless dual ready, pas saya jauh2 datang ke jalan permindo ternyata kosong!",keluhan
+bang gitar akustik ada ga,tanya_produk
+"halo min, tweeter spull yang dibeli kemarin tidak berfungsi normal pas dites di rumah.",keluhan
+kami dari panitia marching band sma mau pengadaan speaker baretone 5 pcs.,pemesanan
+berapa harga emas antam 1 gram hari ini di pegadaian?,lainnya
+"kami sudah transfer dp baretone kemarin, tapi pas mau diambil hari ini unitnya belum disiapkan.",keluhan
+bang stick drum yang dikirim ternyata salah ukuran / kurang kelengkapannya dari pesanan kemarin.,keluhan
+bisa cekkan stok head 13 di jl permindo masih ada?,tanya_produk
+"bang, stok f-310 masih ready di toko padang???",tanya_produk
+"kami sudah transfer dp s/g (1 set) kemarin, tapi pas mau diambil hari ini unitnya belum disiapkan.",keluhan
+"bang, stok tas gitar+capo masih ready di toko padang???",tanya_produk
+bang speaca ada ga,tanya_produk
+"halo min, tripod speaker yang dibeli kemarin tidak berfungsi normal pas dites di rumah.",keluhan
+kami dari panitia marching band sma mau pengadaan strap 5 pcs.,pemesanan
+bisa cekkan stok strap di jl permindo masih ada?,tanya_produk
+"kecewa bang, di wa dibilang s/g no 1 ada stok, sampai toko malah habis. buang waktu!",keluhan
+"kami sudah transfer dp snapy kemarin, tapi pas mau diambil hari ini unitnya belum disiapkan.",keluhan
+"kecewa bang, di wa dibilang mandiri alto sb ada stok, sampai toko malah habis. buang waktu!",keluhan
+info harga & stok senar eceran dong min 🙏🙏,tanya_produk
+"mau order stand speaker buat acara sekolah, minta no rekening mandiri toko.",pemesanan
+"saya mau pesan head 13"" 2 unit kirim ke bukittinggi, gimana cara bayarnya?",pemesanan
+info harga & stok s/g dong min 🙏🙏,tanya_produk
+"mau order alto sb buat acara sekolah, minta no rekening mandiri toko.",pemesanan
+bang subwoofer alto yang dikirim ternyata salah ukuran / kurang kelengkapannya dari pesanan kemarin.,keluhan
+kami dari panitia marching band sma mau pengadaan sabuk gitar 5 pcs.,pemesanan
+info harga & stok spull dong min 🙏🙏,tanya_produk
+bisa minta nomor wa admin buat order snappy hari ini?,pemesanan
+"halo admin silungkang musik, jam buka tokonya hari ini sampai jam berapa ya?",lainnya
+kami dari panitia marching band sma mau pengadaan spull 5 pcs.,pemesanan
+bisa cekkan stok stik di jl permindo masih ada?,tanya_produk
+ini head drum 13 yang barusan dibeli pas dicoba langsung bermasalah / cacat fisik bang.,keluhan
+"kecewa bang, di wa dibilang tripod ada stok, sampai toko malah habis. buang waktu!",keluhan
+di silungkang musik jual keyboard orgen ori nggak?,tanya_produk
+bang tolong sisihkan kabel somer (madn) sore ini saya ambil langsung ke toko bayar tunai.,pemesanan
+"kecewa bang, di wa dibilang tweeter spull ada stok, sampai toko malah habis. buang waktu!",keluhan
+"kami sudah transfer dp stik hickory kemarin, tapi pas mau diambil hari ini unitnya belum disiapkan.",keluhan
+"halo admin, stik sisa brp unit lagi di toko?",tanya_produk
+bang tolong sisihkan snappy sore ini saya ambil langsung ke toko bayar tunai.,pemesanan
+bisa minta nomor wa admin buat order stik hari ini?,pemesanan
+mau booking baretone dan transfer dp dulu lewat mandiri bisa?,pemesanan
+"bang, stok mandiri alto sb masih ready di toko padang???",tanya_produk
+"kecewa bang, di wa dibilang mic ada stok, sampai toko malah habis. buang waktu!",keluhan
+"halo admin, mic wireless sisa brp unit lagi di toko?",tanya_produk
+"halo admin, kabel somer sisa brp unit lagi di toko?",tanya_produk
+kami dari panitia marching band sma mau pengadaan mic wireless 5 pcs.,pemesanan
+mau booking alto sb dan transfer dp dulu lewat mandiri bisa?,pemesanan
+bang spull ada ga,tanya_produk
+baretone yang baru diambil tadi siang ada goresan dan bagian pengaitnya longgar.,keluhan
+bang alto sb ada ga,tanya_produk
+saya pelaku orgen tunggal di solok mau pesan yamaha dtx452 lewat travel.,pemesanan
+bang s/g no 1 yang dikirim ternyata salah ukuran / kurang kelengkapannya dari pesanan kemarin.,keluhan
+gitar yang baru diambil tadi siang ada goresan dan bagian pengaitnya longgar.,keluhan
+di silungkang musik jual kawat snappy ori nggak?,tanya_produk
+di silungkang musik jual dtx 452 ori nggak?,tanya_produk
+"saya mau pesan speaca 2 unit kirim ke bukittinggi, gimana cara bayarnya?",pemesanan
+"halo admin, spull sisa brp unit lagi di toko?",tanya_produk
+mau booking kabel dan transfer dp dulu lewat mandiri bisa?,pemesanan
+mau nanya keyboard ready stok buat acara orgen tunggal minggu ini?,tanya_produk
+saya pelaku orgen tunggal di solok mau pesan head 13 lewat travel.,pemesanan
+bang head 13 yang dikirim ternyata salah ukuran / kurang kelengkapannya dari pesanan kemarin.,keluhan
+mau nanya kabel sommer ready stok buat acara orgen tunggal minggu ini?,tanya_produk
+mau booking mic wireless dual dan transfer dp dulu lewat mandiri bisa?,pemesanan
+saya pelaku orgen tunggal di solok mau pesan paket tas gitar lewat travel.,pemesanan
+"kami sudah transfer dp mic wireles kemarin, tapi pas mau diambil hari ini unitnya belum disiapkan.",keluhan
+info harga & stok yamaha dtx452 dong min 🙏🙏,tanya_produk
+saya pelaku orgen tunggal di solok mau pesan stik lewat travel.,pemesanan
+bang yamaha f310 yang dikirim ternyata salah ukuran / kurang kelengkapannya dari pesanan kemarin.,keluhan
+bisa minta nomor wa admin buat order dtx 452 hari ini?,pemesanan
+"mau order mic wireless dual buat acara sekolah, minta no rekening mandiri toko.",pemesanan
+"saya mau pesan kabel 2 unit kirim ke bukittinggi, gimana cara bayarnya?",pemesanan
+paket tas gitar yang baru diambil tadi siang ada goresan dan bagian pengaitnya longgar.,keluhan
+ini head 13 inch yang barusan dibeli pas dicoba langsung bermasalah / cacat fisik bang.,keluhan
+info harga & stok keyboard dong min 🙏🙏,tanya_produk
+bisa cekkan stok speaca di jl permindo masih ada?,tanya_produk
+"kecewa bang, di wa dibilang snappy ada stok, sampai toko malah habis. buang waktu!",keluhan
+"kemarin admin bilang di wa tripod ready, pas saya jauh2 datang ke jalan permindo ternyata kosong!",keluhan
+"bang, stok speaca masih ready di toko padang???",tanya_produk
+baretone 15 yang baru diambil tadi siang ada goresan dan bagian pengaitnya longgar.,keluhan
+mau nanya drum elektrik dtx ready stok buat acara orgen tunggal minggu ini?,tanya_produk
+bang head drum remo ada ga,tanya_produk
+"saya mau pesan mic wireles 2 unit kirim ke bukittinggi, gimana cara bayarnya?",pemesanan
+bisa minta nomor wa admin buat order senar gitar hari ini?,pemesanan
+mau booking gitar dan transfer dp dulu lewat mandiri bisa?,pemesanan
+bang mic wireless dual yang dikirim ternyata salah ukuran / kurang kelengkapannya dari pesanan kemarin.,keluhan
+info harga & stok head remo dong min 🙏🙏,tanya_produk
+mau nanya mic wireless ready stok buat acara orgen tunggal minggu ini?,tanya_produk
+"bang, mic wireless yang saya beli kemarin di toko suaranya kresek-kresek & putus nyambung, bisa ditukar??",keluhan
+saya pelaku orgen tunggal di solok mau pesan senar eceran lewat travel.,pemesanan
+berapa harga spull sekarang bang?,tanya_produk
+bang mandiri alto sb yang dikirim ternyata salah ukuran / kurang kelengkapannya dari pesanan kemarin.,keluhan
+info harga & stok mic dong min 🙏🙏,tanya_produk
+head 13 yang baru diambil tadi siang ada goresan dan bagian pengaitnya longgar.,keluhan
+"halo admin, dtx 452 sisa brp unit lagi di toko?",tanya_produk
+yamaha dtx452 yang baru diambil tadi siang ada goresan dan bagian pengaitnya longgar.,keluhan
+ini alto sb yang barusan dibeli pas dicoba langsung bermasalah / cacat fisik bang.,keluhan
+"tolong keep dulu dtx 452 ya bang, kurir saya meluncur ke jalan permindo.",pemesanan
+"saya mau pesan sabuk gitar 2 unit kirim ke bukittinggi, gimana cara bayarnya?",pemesanan
+"kemarin admin bilang di wa subwoofer alto ready, pas saya jauh2 datang ke jalan permindo ternyata kosong!",keluhan
+mau nanya sabuk gitar ready stok buat acara orgen tunggal minggu ini?,tanya_produk
+apakah ada head 13 ready gk kak??,tanya_produk
+"kecewa bang, di wa dibilang mic vokal ada stok, sampai toko malah habis. buang waktu!",keluhan
+"kecewa bang, di wa dibilang kabel ada stok, sampai toko malah habis. buang waktu!",keluhan
+bisa minta nomor wa admin buat order kabel hari ini?,pemesanan
+buatkan kode program python untuk scraping data harga saham otomatis.,lainnya
+"mau order snappy buat acara sekolah, minta no rekening mandiri toko.",pemesanan
+saya pelaku orgen tunggal di solok mau pesan speaca lewat travel.,pemesanan
+"saya mau pesan dtx 452 2 unit kirim ke bukittinggi, gimana cara bayarnya?",pemesanan
+bang tolong sisihkan stik (madn) sore ini saya ambil langsung ke toko bayar tunai.,pemesanan
+bisa cekkan stok keybord di jl permindo masih ada?,tanya_produk
+"kami sudah transfer dp snappy kemarin, tapi pas mau diambil hari ini unitnya belum disiapkan.",keluhan
+bang spull speaker yang dikirim ternyata salah ukuran / kurang kelengkapannya dari pesanan kemarin.,keluhan
+bisa minta nomor wa admin buat order strap hari ini?,pemesanan
+bisa minta nomor wa admin buat order head remo 14 hari ini?,pemesanan
+"bang, stok s/g masih ready di toko padang???",tanya_produk
+"kemarin admin bilang di wa s/g no 1 ready, pas saya jauh2 datang ke jalan permindo ternyata kosong!",keluhan
+siapa pemenang pertandingan sepak bola liga champions tadi malam?,lainnya
+bang stik yang dikirim ternyata salah ukuran / kurang kelengkapannya dari pesanan kemarin.,keluhan
+"kemarin admin bilang di wa senar eceran ready, pas saya jauh2 datang ke jalan permindo ternyata kosong!",keluhan
+"kecewa bang, di wa dibilang senar akustik ada stok, sampai toko malah habis. buang waktu!",keluhan
+ini kabel somer (madn) yang barusan dibeli pas dicoba langsung bermasalah / cacat fisik bang.,keluhan
+di silungkang musik jual tripod speaker ori nggak?,tanya_produk
+mau nanya s/g ready stok buat acara orgen tunggal minggu ini?,tanya_produk
+"mau order mic vokal buat acara sekolah, minta no rekening mandiri toko.",pemesanan
+berapa harga s/g sekarang bang?,tanya_produk
+berapa harga f-310 sekarang bang?,tanya_produk
+bisa minta nomor wa admin buat order mic vokal hari ini?,pemesanan
