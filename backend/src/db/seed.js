@@ -139,21 +139,25 @@ async function seed() {
     );
 
     const adminUsername = process.env.SEED_ADMIN_USERNAME?.trim() || 'admin_silungkang';
-    const adminPassword = process.env.SEED_ADMIN_PASSWORD?.trim() || 'silungkang2026';
-    const userRes = await pool.query(
-      `INSERT INTO users (username, nama, role, password_hash)
-       VALUES ($1, $2, $3, $4)
-       ON CONFLICT (username) DO NOTHING`,
-      [
-        adminUsername,
-        'Staf Operasional Silungkang Musik',
-        'admin',
-        hashPassword(adminPassword),
-      ],
-    );
-    console.log(
-      `Seeding user admin (${adminUsername}): ${userRes.rowCount > 0 ? 'berhasil dibuat' : 'sudah terdaftar'}.`,
-    );
+    const adminPassword = process.env.SEED_ADMIN_PASSWORD?.trim();
+    if (adminPassword) {
+      const userRes = await pool.query(
+        `INSERT INTO users (username, nama, role, password_hash)
+         VALUES ($1, $2, $3, $4)
+         ON CONFLICT (username) DO NOTHING`,
+        [
+          adminUsername,
+          'Staf Operasional Silungkang Musik',
+          'admin',
+          hashPassword(adminPassword),
+        ],
+      );
+      console.log(
+        `Seeding user admin (${adminUsername}): ${userRes.rowCount > 0 ? 'berhasil dibuat' : 'sudah terdaftar'}.`,
+      );
+    } else {
+      console.log('Seeding user admin dilewati: SEED_ADMIN_PASSWORD belum disetel di environment.');
+    }
   } catch (error) {
     console.error('Seeding gagal:', error.message);
     process.exitCode = 1;

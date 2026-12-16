@@ -27,15 +27,15 @@ function createResponse() {
 }
 
 test('hashPassword dan verifyPassword memvalidasi password benar, salah, dan hash rusak', () => {
-  const hash = hashPassword('silungkang2026');
+  const hash = hashPassword('dummy-test-pass-123');
   assert.ok(hash.startsWith('scrypt$'));
-  assert.equal(verifyPassword('silungkang2026', hash), true);
+  assert.equal(verifyPassword('dummy-test-pass-123', hash), true);
   assert.equal(verifyPassword('salahpassword', hash), false);
-  assert.equal(verifyPassword('silungkang2026', 'invalid-hash'), false);
+  assert.equal(verifyPassword('dummy-test-pass-123', 'invalid-hash'), false);
 });
 
 test('loginHandler mengembalikan access_token Bearer untuk kredensial valid', async () => {
-  const passwordHash = hashPassword('silungkang2026');
+  const passwordHash = hashPassword('dummy-test-pass-123');
   const mockDb = {
     async query() {
       return {
@@ -55,7 +55,7 @@ test('loginHandler mengembalikan access_token Bearer untuk kredensial valid', as
 
   const res = createResponse();
   await loginHandler(mockDb)(
-    { body: { username: 'admin_silungkang', password: 'silungkang2026' } },
+    { body: { username: 'admin_silungkang', password: 'dummy-test-pass-123' } },
     res,
     (err) => {
       throw err;
@@ -71,7 +71,7 @@ test('loginHandler mengembalikan access_token Bearer untuk kredensial valid', as
 });
 
 test('loginHandler menolak password salah atau user nonaktif dengan 401', async () => {
-  const passwordHash = hashPassword('silungkang2026');
+  const passwordHash = hashPassword('dummy-test-pass-123');
   const mockDb = {
     async query() {
       return {
@@ -119,7 +119,7 @@ test('loginHandler menolak password salah atau user nonaktif dengan 401', async 
 
   const resInactive = createResponse();
   await loginHandler(inactiveDb)(
-    { body: { username: 'nonaktif', password: 'silungkang2026' } },
+    { body: { username: 'nonaktif', password: 'dummy-test-pass-123' } },
     resInactive,
     (err) => {
       throw err;
@@ -230,7 +230,7 @@ test('meHandler mengembalikan profil aktif atau 401 jika tidak ditemukan', async
 });
 
 test('changePasswordHandler menolak password lama salah/sama dan menyimpan hash baru jika valid', async () => {
-  const initialHash = hashPassword('silungkang2026');
+  const initialHash = hashPassword('dummy-test-pass-123');
   let storedHash = initialHash;
 
   const mockDb = {
@@ -266,7 +266,7 @@ test('changePasswordHandler menolak password lama salah/sama dan menyimpan hash 
   await changePasswordHandler(mockDb)(
     {
       user: { id: 1 },
-      body: { current_password: 'silungkang2026', new_password: 'silungkang2026', confirm_password: 'silungkang2026' },
+      body: { current_password: 'dummy-test-pass-123', new_password: 'dummy-test-pass-123', confirm_password: 'dummy-test-pass-123' },
     },
     resSame,
     (err) => {
@@ -280,7 +280,7 @@ test('changePasswordHandler menolak password lama salah/sama dan menyimpan hash 
   await changePasswordHandler(mockDb)(
     {
       user: { id: 1 },
-      body: { current_password: 'silungkang2026', new_password: 'passwordBaru26', confirm_password: 'passwordBaru26' },
+      body: { current_password: 'dummy-test-pass-123', new_password: 'passwordBaru26', confirm_password: 'passwordBaru26' },
     },
     resOk,
     (err) => {
@@ -291,5 +291,5 @@ test('changePasswordHandler menolak password lama salah/sama dan menyimpan hash 
   assert.equal(resOk.body.status, 'success');
   assert.notEqual(storedHash, initialHash);
   assert.equal(verifyPassword('passwordBaru26', storedHash), true);
-  assert.equal(verifyPassword('silungkang2026', storedHash), false);
+  assert.equal(verifyPassword('dummy-test-pass-123', storedHash), false);
 });
