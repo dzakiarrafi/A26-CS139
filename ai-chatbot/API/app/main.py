@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+import logging
 import os
 import secrets
 from typing import Optional
@@ -28,7 +29,7 @@ from app.services.guardrails import (
     has_ooc_keyword,
 )
 from app.services.intent import IntentService
-from app.services.llm import GeminiService
+from app.services.llm import GeminiService, GenerationResult, build_fallback_reply
 from app.services.memory import (
     ConversationMemoryService,
     handle_stock_followup,
@@ -38,6 +39,8 @@ from app.services.memory import (
 )
 from app.services.rag import CatalogRAGService
 
+
+logger = logging.getLogger(__name__)
 
 API_KEY_HEADER = APIKeyHeader(name="X-API-Key", auto_error=False)
 
@@ -208,6 +211,56 @@ def create_app() -> FastAPI:
 
         msg_lower = payload.message.lower().strip()
 
+        # 0. Jalur utama: Gemini melihat seluruh katalog + riwayat.
+        #    Alur aturan di bawah hanya dipakai bila Gemini gagal.
+        llm_error: Optional[str] = None
+        if llm_svc.is_configured:
+            catalog = rag_svc._merge_products(payload.products_context)
+            try:
+                result = llm_svc.converse(
+                    query=payload.message,
+                    catalog=catalog,
+                    history=session_mem.history,
+                    focused_product_id=payload.product_id,
+                )
+            except Exception as exc:
+                logger.warning("Gemini gagal, pakai alur cadangan: %s", exc)
+                llm_error = "gemini_unavailable"
+                if any(t in str(exc).lower() for t in ("429", "quota", "resource_exhausted")):
+                    llm_error = "gemini_quota_exceeded"
+            else:
+                by_id = {p.product_id: p for p in catalog}
+                products = [by_id[i] for i in result.product_ids] if result.in_scope else []
+                intent = result.intent if result.in_scope else "lainnya"
+                memory_svc.update(
+                    payload.session_id,
+                    payload.message,
+                    result.reply,
+                    product=products[0] if products else effective_last_product,
+                )
+                label = {
+                    "keluhan": "Laporkan via WhatsApp",
+                    "pemesanan": "Chat WhatsApp Admin",
+                }.get(intent, "Chat WhatsApp")
+                wa_text = {
+                    "keluhan": "Halo Silungkang Musik, saya ingin menyampaikan kendala terkait pembelian produk.",
+                    "pemesanan": "Halo Silungkang Musik, saya ingin konfirmasi pesanan.",
+                }.get(intent, "Halo Silungkang Musik, saya ingin bertanya.")
+                if products and intent != "keluhan":
+                    wa_text += f" Produk: {products[0].nama_produk_standar} ({products[0].product_id})."
+                return ChatResponse(
+                    session_id=payload.session_id,
+                    intent=intent,
+                    confidence=intent_svc.predict(payload.message)[1],
+                    is_out_of_context=not result.in_scope,
+                    is_fallback=False,
+                    reply=result.reply,
+                    products=products,
+                    whatsapp_cta=build_whatsapp_cta(
+                        phone, show=result.in_scope, label=label, text_query=wa_text
+                    ),
+                )
+
         # 1. Explicit OOC guardrail always takes priority (never bypassed by memory)
         if has_ooc_keyword(msg_lower) and not has_music_product_keyword(msg_lower):
             return ChatResponse(
@@ -215,7 +268,8 @@ def create_app() -> FastAPI:
                 intent="lainnya",
                 confidence=1.0,
                 is_out_of_context=True,
-                is_fallback=False,
+                is_fallback=llm_error is not None,
+                fallback_reason=llm_error,
                 reply=OOC_REFUSAL_REPLY,
                 products=[],
                 whatsapp_cta=build_whatsapp_cta(phone, show=False, label="Hubungi WA"),
@@ -237,7 +291,8 @@ def create_app() -> FastAPI:
                 intent="pemesanan",
                 confidence=1.0,
                 is_out_of_context=False,
-                is_fallback=False,
+                is_fallback=llm_error is not None,
+                fallback_reason=llm_error,
                 reply=followup_stock_reply,
                 products=[effective_last_product],
                 whatsapp_cta=build_whatsapp_cta(
@@ -297,7 +352,8 @@ def create_app() -> FastAPI:
                 intent="lainnya",
                 confidence=confidence,
                 is_out_of_context=True,
-                is_fallback=False,
+                is_fallback=llm_error is not None,
+                fallback_reason=llm_error,
                 reply=decision.operational_reply or OOC_REFUSAL_REPLY,
                 products=[],
                 whatsapp_cta=build_whatsapp_cta(phone, show=False, label="Hubungi WA"),
@@ -319,7 +375,8 @@ def create_app() -> FastAPI:
                 intent="lainnya",
                 confidence=confidence,
                 is_out_of_context=False,
-                is_fallback=False,
+                is_fallback=llm_error is not None,
+                fallback_reason=llm_error,
                 reply=reply_text,
                 products=[],
                 whatsapp_cta=build_whatsapp_cta(
@@ -379,7 +436,8 @@ def create_app() -> FastAPI:
                 intent=decision.intent,
                 confidence=confidence,
                 is_out_of_context=False,
-                is_fallback=False,
+                is_fallback=llm_error is not None,
+                fallback_reason=llm_error,
                 reply=reply_text,
                 products=matched_products,
                 whatsapp_cta=build_whatsapp_cta(
@@ -398,11 +456,19 @@ def create_app() -> FastAPI:
             products_context=payload.products_context,
         )
         matched_products = [item.product for item in retrieved]
-        gen_result = llm_svc.generate_catalog_reply(
-            query=payload.message,
-            retrieved_items=retrieved,
-            history=session_mem.history,
-        )
+        if llm_error and matched_products:
+            # Gemini baru saja gagal; jangan panggil ulang.
+            gen_result = GenerationResult(
+                reply=build_fallback_reply(matched_products, runtime_settings.store_name),
+                is_fallback=True,
+                fallback_reason=llm_error,
+            )
+        else:
+            gen_result = llm_svc.generate_catalog_reply(
+                query=payload.message,
+                retrieved_items=retrieved,
+                history=session_mem.history,
+            )
 
         # If LLM explicitly refused the query as out-of-context, suppress irrelevant product cards
         reply_lower = gen_result.reply.lower()

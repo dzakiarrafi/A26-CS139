@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 import sys
 from types import SimpleNamespace
@@ -22,6 +23,7 @@ def client(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("RAG_BACKEND", "tfidf")
     monkeypatch.setenv("GEMINI_API_KEY", "")
     monkeypatch.setenv("AI_API_KEY", "")
+    monkeypatch.setenv("STORE_WHATSAPP_PHONE", "6283159379185")
     app = create_app()
     with TestClient(app) as test_client:
         yield test_client
@@ -193,7 +195,7 @@ def test_pemesanan_and_keluhan_return_whatsapp_cta(client: TestClient) -> None:
     order_data = res_order.json()
     assert order_data["intent"] == "pemesanan"
     assert order_data["whatsapp_cta"]["show"] is True
-    assert order_data["whatsapp_cta"]["phone"] == "6285159785585"
+    assert order_data["whatsapp_cta"]["phone"] == "6283159379185"
 
     res_complaint = client.post(
         "/chat",
@@ -204,7 +206,7 @@ def test_pemesanan_and_keluhan_return_whatsapp_cta(client: TestClient) -> None:
     assert complaint_data["intent"] == "keluhan"
     assert complaint_data["products"] == []
     assert complaint_data["whatsapp_cta"]["show"] is True
-    assert complaint_data["whatsapp_cta"]["phone"] == "6285159785585"
+    assert complaint_data["whatsapp_cta"]["phone"] == "6283159379185"
 
 
 def test_gemini_quota_exhaustion_returns_safe_fallback(client: TestClient) -> None:
@@ -237,12 +239,21 @@ def test_gemini_quota_exhaustion_returns_safe_fallback(client: TestClient) -> No
 def test_gemini_success_path_with_mocked_sdk(client: TestClient) -> None:
     class SuccessModels:
         def generate_content(self, model: str, contents: str, **kwargs):
-            assert "CONTOH JAWABAN (FEW-SHOT):" in contents
+            assert "KATALOG:" in contents
+            assert "INFO TOKO:" in contents
             assert "PRD-002" in contents
             assert "Stok tersedia: 99 Unit" in contents
             assert kwargs.get("config", {}).get("temperature") == 0.2
+            assert kwargs.get("config", {}).get("response_mime_type") == "application/json"
             return SimpleNamespace(
-                text="Speaker Aktif Baretone 15 Inch ready 99 unit dengan harga Rp2.500.000."
+                text=json.dumps(
+                    {
+                        "reply": "Speaker Aktif Baretone 15 Inch ready 99 unit dengan harga Rp2.500.000.",
+                        "intent": "tanya_produk",
+                        "in_scope": True,
+                        "product_ids": ["PRD-002"],
+                    }
+                )
             )
 
     class FakeSuccessClient:
@@ -355,7 +366,14 @@ def test_conversation_memory_followup_detail_and_prompt_history(
         def generate_content(self, model: str, contents: str, **kwargs):
             captured_prompts.append(contents)
             return SimpleNamespace(
-                text="Yamaha DTX452K Electronic Drum harganya Rp7.600.000 di Rak-A1."
+                text=json.dumps(
+                    {
+                        "reply": "Yamaha DTX452K Electronic Drum harganya Rp7.600.000 di Rak-A1.",
+                        "intent": "tanya_produk",
+                        "in_scope": True,
+                        "product_ids": ["PRD-001"],
+                    }
+                )
             )
 
     class FakeHistoryClient:
@@ -382,7 +400,7 @@ def test_conversation_memory_followup_detail_and_prompt_history(
     assert d2["is_out_of_context"] is False
     assert d2["products"][0]["product_id"] == "PRD-001"
     assert len(captured_prompts) == 2
-    assert "RIWAYAT PERCAKAPAN SEBELUMNYA:" in captured_prompts[1]
+    assert '"riwayat":' in captured_prompts[1]
     assert "Ada drum elektrik?" in captured_prompts[1]
 
 

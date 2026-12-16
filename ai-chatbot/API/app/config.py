@@ -100,10 +100,10 @@ def get_settings() -> Settings:
         rag_top_k=rag_top_k,
         memory_max_turns=_parse_pos_int("MEMORY_MAX_TURNS", 6),
         memory_max_sessions=_parse_pos_int("MEMORY_MAX_SESSIONS", 500),
-        store_whatsapp_phone=os.getenv("STORE_WHATSAPP_PHONE", "6285159785585").strip()
-        or "6285159785585",
+        store_whatsapp_phone=os.getenv("STORE_WHATSAPP_PHONE", "6283159379185").strip()
+        or "6283159379185",
         store_name=os.getenv("STORE_NAME", "Silungkang Musik").strip()
         or "Silungkang Musik",
-        store_address=os.getenv("STORE_ADDRESS", "Jl. Permindo, Kota Padang").strip()
-        or "Jl. Permindo, Kota Padang",
+        store_address=os.getenv("STORE_ADDRESS", "Jl. Permindo No. 36, Padang Barat, Padang").strip()
+        or "Jl. Permindo No. 36, Padang Barat, Padang",
     )
