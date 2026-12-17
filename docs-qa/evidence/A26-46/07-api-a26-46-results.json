@@ -1,0 +1,346 @@
+{
+  "executedAt": "2026-12-16T17:52:34.395Z",
+  "results": [
+    {
+      "id": "API-00",
+      "description": "Health check backend",
+      "passed": true,
+      "details": {
+        "httpStatus": 200,
+        "message": "Server is running"
+      }
+    },
+    {
+      "id": "AUTH-01",
+      "description": "Akses tulis tanpa otorisasi & proteksi role",
+      "passed": true,
+      "details": {
+        "publicGetStatus": 200,
+        "publicCount": 18,
+        "postNoAuth": 401,
+        "putNoAuth": 401,
+        "deleteNoAuth": 401,
+        "postCustomer403": 403
+      }
+    },
+    {
+      "id": "PRD-01",
+      "description": "Tambah produk valid",
+      "passed": true,
+      "details": {
+        "httpStatus": 201,
+        "product_id": "PRD-991",
+        "stok_tersedia": 5,
+        "harga_jual_standar": 1500000,
+        "dbFound": true
+      }
+    },
+    {
+      "id": "PRD-02",
+      "description": "Nama kosong",
+      "passed": true,
+      "details": {
+        "httpStatus": 400,
+        "message": "Validasi input gagal",
+        "errors": [
+          {
+            "field": "nama_produk_standar",
+            "message": "\"nama_produk_standar\" is not allowed to be empty"
+          }
+        ],
+        "dbCountNegId": 0
+      }
+    },
+    {
+      "id": "PRD-03",
+      "description": "Nama hanya spasi",
+      "passed": true,
+      "details": {
+        "httpStatus": 400,
+        "message": "Validasi input gagal",
+        "errors": [
+          {
+            "field": "nama_produk_standar",
+            "message": "\"nama_produk_standar\" is not allowed to be empty"
+          }
+        ],
+        "dbCountNegId": 0
+      }
+    },
+    {
+      "id": "PRD-04",
+      "description": "Nama null",
+      "passed": true,
+      "details": {
+        "httpStatus": 400,
+        "message": "Validasi input gagal",
+        "errors": [
+          {
+            "field": "nama_produk_standar",
+            "message": "\"nama_produk_standar\" must be a string"
+          }
+        ],
+        "dbCountNegId": 0
+      }
+    },
+    {
+      "id": "PRD-05",
+      "description": "Stok negatif",
+      "passed": true,
+      "details": {
+        "httpStatus": 400,
+        "message": "Validasi input gagal",
+        "errors": [
+          {
+            "field": "stok_tersedia",
+            "message": "\"stok_tersedia\" must be greater than or equal to 0"
+          }
+        ],
+        "dbCountNegId": 0
+      }
+    },
+    {
+      "id": "PRD-06",
+      "description": "Stok pecahan",
+      "passed": true,
+      "details": {
+        "httpStatus": 400,
+        "message": "Validasi input gagal",
+        "errors": [
+          {
+            "field": "stok_tersedia",
+            "message": "\"stok_tersedia\" must be an integer"
+          }
+        ],
+        "dbCountNegId": 0
+      }
+    },
+    {
+      "id": "PRD-07",
+      "description": "Stok bukan angka",
+      "passed": true,
+      "details": {
+        "httpStatus": 400,
+        "message": "Validasi input gagal",
+        "errors": [
+          {
+            "field": "stok_tersedia",
+            "message": "\"stok_tersedia\" must be a number"
+          }
+        ],
+        "dbCountNegId": 0
+      }
+    },
+    {
+      "id": "PRD-08",
+      "description": "Harga negatif",
+      "passed": true,
+      "details": {
+        "httpStatus": 400,
+        "message": "Validasi input gagal",
+        "errors": [
+          {
+            "field": "harga_jual_standar",
+            "message": "\"harga_jual_standar\" must be greater than or equal to 0"
+          }
+        ],
+        "dbCountNegId": 0
+      }
+    },
+    {
+      "id": "PRD-09",
+      "description": "Harga berformat tampilan",
+      "passed": true,
+      "details": {
+        "httpStatus": 400,
+        "message": "Validasi input gagal",
+        "errors": [
+          {
+            "field": "harga_jual_standar",
+            "message": "\"harga_jual_standar\" must be a number"
+          }
+        ],
+        "dbCountNegId": 0
+      }
+    },
+    {
+      "id": "PRD-10",
+      "description": "Kategori tidak dikenal",
+      "passed": true,
+      "details": {
+        "httpStatus": 400,
+        "message": "Validasi input gagal",
+        "errors": [
+          {
+            "field": "kategori",
+            "message": "\"kategori\" must be one of [Gitar, Keyboard, Drum, Speaker, Kabel & Konektor, Aksesoris & Part]"
+          }
+        ],
+        "dbCountNegId": 0
+      }
+    },
+    {
+      "id": "PRD-11",
+      "description": "Satuan tidak dikenal",
+      "passed": true,
+      "details": {
+        "httpStatus": 400,
+        "message": "Validasi input gagal",
+        "errors": [
+          {
+            "field": "satuan",
+            "message": "\"satuan\" must be one of [Unit, Roll, Set, Pcs, Pasang]"
+          }
+        ],
+        "dbCountNegId": 0
+      }
+    },
+    {
+      "id": "PRD-12",
+      "description": "Stok minimum negatif",
+      "passed": true,
+      "details": {
+        "httpStatus": 400,
+        "message": "Validasi input gagal",
+        "errors": [
+          {
+            "field": "stok_minimum",
+            "message": "\"stok_minimum\" must be greater than or equal to 0"
+          }
+        ],
+        "dbCountNegId": 0
+      }
+    },
+    {
+      "id": "PRD-13",
+      "description": "Field nama tidak dikirim",
+      "passed": true,
+      "details": {
+        "httpStatus": 400,
+        "message": "Validasi input gagal",
+        "errors": [
+          {
+            "field": "nama_produk_standar",
+            "message": "\"nama_produk_standar\" is required"
+          }
+        ],
+        "dbCountNegId": 0
+      }
+    },
+    {
+      "id": "PRD-14",
+      "description": "ID produk duplikat",
+      "passed": true,
+      "details": {
+        "httpStatus": 409,
+        "message": "Data dengan ID tersebut sudah terdaftar",
+        "existingStockAfter": 5
+      }
+    },
+    {
+      "id": "PRD-15",
+      "description": "Stok nol valid",
+      "passed": true,
+      "details": {
+        "httpStatus": 201,
+        "product_id": "PRD-990",
+        "stok_tersedia": 0,
+        "status_stok": "Habis"
+      }
+    },
+    {
+      "id": "WEB-01-API",
+      "description": "Server menolak input invalid saat validasi UI dilewati",
+      "passed": true,
+      "details": {
+        "emptyProductName": 400,
+        "negativeStock": 400,
+        "emptyTransactionQty": 400
+      }
+    },
+    {
+      "id": "WEB-02-API",
+      "description": "Katalog API & AI membaca stok terkini (5 -> 3) setelah penjualan",
+      "passed": true,
+      "details": {
+        "saleStatus": 201,
+        "catalogStock": 3,
+        "aiHttpStatus": 200,
+        "aiMatchedQaStock": 3,
+        "aiReplySnippet": "Halo! Gitar Yamaha F310 QA saat ini ready 3 unit di rak Rak-QA dengan harga Rp1.500.000. Silakan hubungi admin WhatsApp kami untuk pemesanan"
+      }
+    },
+    {
+      "id": "AI-01",
+      "description": "Input chat kosong ditolak sebelum layanan AI dipanggil",
+      "passed": true,
+      "details": {
+        "emptyStatus": 400,
+        "spaceStatus": 400,
+        "nullStatus": 400,
+        "emptyMessage": "Pesan tidak boleh kosong"
+      }
+    },
+    {
+      "id": "AI-02",
+      "description": "Format 4 intent baku dan tipe Boolean JSON",
+      "passed": true,
+      "details": {
+        "probes": [
+          {
+            "expectedType": "tanya_produk",
+            "httpStatus": 200,
+            "intent": "tanya_produk",
+            "validIntent": true,
+            "is_out_of_context": false,
+            "is_fallback": false,
+            "oocIsBool": true,
+            "fallbackIsBool": true,
+            "waShowIsBool": true
+          },
+          {
+            "expectedType": "pemesanan",
+            "httpStatus": 200,
+            "intent": "pemesanan",
+            "validIntent": true,
+            "is_out_of_context": false,
+            "is_fallback": true,
+            "oocIsBool": true,
+            "fallbackIsBool": true,
+            "waShowIsBool": true
+          },
+          {
+            "expectedType": "keluhan",
+            "httpStatus": 200,
+            "intent": "keluhan",
+            "validIntent": true,
+            "is_out_of_context": false,
+            "is_fallback": false,
+            "oocIsBool": true,
+            "fallbackIsBool": true,
+            "waShowIsBool": true
+          },
+          {
+            "expectedType": "lainnya",
+            "httpStatus": 200,
+            "intent": "lainnya",
+            "validIntent": true,
+            "is_out_of_context": false,
+            "is_fallback": false,
+            "oocIsBool": true,
+            "fallbackIsBool": true,
+            "waShowIsBool": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "SNAP-FINAL",
+      "description": "Cleanup DB selesai, 18 produk aktif utuh",
+      "passed": true,
+      "details": {
+        "activeProducts": 18
+      }
+    }
+  ]
+}

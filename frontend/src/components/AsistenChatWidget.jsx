@@ -5,8 +5,11 @@ import { formatRupiah } from '../services/productsApi';
 import {
   getChatHistory,
   getOrCreateSessionId,
+  getSessionRemainingMs,
+  isSessionExpired,
   resetSessionId,
   sendChatMessage,
+  touchChatSession,
 } from '../services/chatApi';
 import {
   CATALOG_ASSETS,
@@ -66,6 +69,7 @@ export default function AsistenChatWidget({
   const [greeting, setGreeting] = useState(true);
   const [sessionId, setSessionId] = useState(() => getOrCreateSessionId());
   const [messages, setMessages] = useState(() => [createWelcomeMessage(product)]);
+  const [lastActivityAt, setLastActivityAt] = useState(() => Date.now());
   const [inputValue, setInputValue] = useState('');
   const [sending, setSending] = useState(false);
   const [fallbackState, setFallbackState] = useState(false);
@@ -91,9 +95,42 @@ export default function AsistenChatWidget({
 
   useEffect(() => {
     if (isOpen) {
+      if (isSessionExpired()) {
+        requestVersionRef.current += 1;
+        setSessionId(resetSessionId());
+        setMessages([createWelcomeMessage(product)]);
+        setFallbackState(false);
+        setSending(false);
+        setLastActivityAt(Date.now());
+      }
       inputRef.current?.focus();
     }
-  }, [isOpen]);
+  }, [isOpen, product]);
+
+  useEffect(() => {
+    if (messages.length <= 1) return undefined;
+    const remaining = getSessionRemainingMs();
+    if (remaining <= 0) {
+      requestVersionRef.current += 1;
+      setSessionId(resetSessionId());
+      setMessages([createWelcomeMessage(product)]);
+      setFallbackState(false);
+      setSending(false);
+      setLastActivityAt(Date.now());
+      return undefined;
+    }
+
+    const timer = setTimeout(() => {
+      requestVersionRef.current += 1;
+      setSessionId(resetSessionId());
+      setMessages([createWelcomeMessage(product)]);
+      setFallbackState(false);
+      setSending(false);
+      setLastActivityAt(Date.now());
+    }, remaining);
+
+    return () => clearTimeout(timer);
+  }, [messages.length, lastActivityAt, product]);
 
   useEffect(() => {
     if (!isOpen || currentProductId) return undefined;
@@ -110,12 +147,8 @@ export default function AsistenChatWidget({
           id: `hist-${row.id}`,
           role: row.role,
           intent: row.intent || null,
-          badge: row.role === 'assistant'
-            ? row.is_out_of_context
-              ? 'Di Luar Konteks'
-              : row.intent
-                ? `Intent: ${row.intent}`
-                : 'Asisten Katalog'
+          badge: row.role === 'assistant' && row.is_out_of_context
+            ? 'Di Luar Konteks'
             : undefined,
           isOutOfContext: Boolean(row.is_out_of_context),
           isFallbackReply: Boolean(row.is_fallback),
@@ -153,11 +186,18 @@ export default function AsistenChatWidget({
     setFallbackState(false);
     setSending(false);
     setInputValue('');
+    setLastActivityAt(Date.now());
   };
 
   const handleSend = async (rawText) => {
     const text = (rawText ?? inputValue).trim();
     if (!text || sending) return;
+
+    const expired = isSessionExpired();
+    const activeSessionId = expired ? resetSessionId() : touchChatSession();
+    if (expired) {
+      setSessionId(activeSessionId);
+    }
 
     const reqVersion = requestVersionRef.current;
     const userMsg = {
@@ -165,24 +205,23 @@ export default function AsistenChatWidget({
       role: 'user',
       content: text,
     };
-    setMessages((prev) => [...prev, userMsg]);
+    setMessages((prev) => (expired ? [createWelcomeMessage(product), userMsg] : [...prev, userMsg]));
     if (!rawText) setInputValue('');
     setSending(true);
     setFallbackState(false);
+    setLastActivityAt(Date.now());
 
     try {
       const res = await sendChatMessage({
-        session_id: sessionId,
+        session_id: activeSessionId,
         message: text,
         product_id: product?.product_id,
       });
       if (reqVersion !== requestVersionRef.current) return;
+      touchChatSession();
+      setLastActivityAt(Date.now());
       const payload = res.data || {};
-      const badge = payload.is_out_of_context
-        ? 'Di Luar Konteks'
-        : payload.intent
-          ? `Intent: ${payload.intent}`
-          : 'Asisten Katalog';
+      const badge = payload.is_out_of_context ? 'Di Luar Konteks' : undefined;
 
       setMessages((prev) => [
         ...prev,

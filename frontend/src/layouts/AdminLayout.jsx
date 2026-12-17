@@ -5,6 +5,7 @@ import {
   ChevronDown,
   ExternalLink,
   LineChart,
+  Loader2,
   LogOut,
   Menu,
   Package,
@@ -12,6 +13,7 @@ import {
   Settings,
   X,
 } from 'lucide-react';
+import Modal from '../components/Modal';
 import { useAuth } from '../context/useAuth';
 
 function getInitials(name) {
@@ -39,11 +41,23 @@ export default function AdminLayout() {
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [analyticsOpen, setAnalyticsOpen] = useState(isAnalyticsActive);
+  const [logoutModalOpen, setLogoutModalOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
 
-  const handleLogout = async () => {
+  const handleOpenLogoutModal = () => {
     setSidebarOpen(false);
-    await logout();
-    navigate('/admin/login', { replace: true });
+    setLogoutModalOpen(true);
+  };
+
+  const handleConfirmLogout = async () => {
+    setLoggingOut(true);
+    try {
+      await logout();
+      setLogoutModalOpen(false);
+      navigate('/admin/login', { replace: true });
+    } finally {
+      setLoggingOut(false);
+    }
   };
 
   const displayName = user?.nama || 'Staf Toko';
@@ -173,7 +187,7 @@ export default function AdminLayout() {
         </div>
         <button
           type="button"
-          onClick={handleLogout}
+          onClick={handleOpenLogoutModal}
           title="Keluar"
           aria-label="Keluar dari panel admin"
           className="p-2 rounded-lg text-muted hover:text-red-700 hover:bg-red-50 transition-colors cursor-pointer shrink-0"
@@ -226,6 +240,48 @@ export default function AdminLayout() {
           <Outlet />
         </main>
       </div>
+
+      <Modal
+        open={logoutModalOpen}
+        onClose={() => {
+          if (!loggingOut) setLogoutModalOpen(false);
+        }}
+        title="Keluar dari Panel Admin?"
+        subtitle="Sesi login Anda akan diakhiri dan Anda perlu masuk kembali untuk mengakses panel admin."
+        maxWidth="max-w-md"
+      >
+        <div className="dialog-stack">
+          <div className="rounded-xl border border-line bg-soft-green px-4 py-3 flex items-center gap-3">
+            <div className="w-9 h-9 rounded-full bg-[#40738d] text-white flex items-center justify-center text-xs font-bold shrink-0">
+              {initials}
+            </div>
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-forest truncate">{displayName}</p>
+              <p className="text-xs text-muted truncate">{displayRole}</p>
+            </div>
+          </div>
+
+          <div className="dialog-actions">
+            <button
+              type="button"
+              onClick={() => setLogoutModalOpen(false)}
+              disabled={loggingOut}
+              className="px-4 py-2.5 rounded-xl border border-line text-sm font-semibold text-forest hover:bg-soft-green transition-colors cursor-pointer disabled:opacity-50"
+            >
+              Batal
+            </button>
+            <button
+              type="button"
+              onClick={handleConfirmLogout}
+              disabled={loggingOut}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-red-600 hover:bg-red-700 transition-colors cursor-pointer disabled:opacity-60"
+            >
+              {loggingOut && <Loader2 className="w-4 h-4 animate-spin" />}
+              <span>{loggingOut ? 'Keluar...' : 'Ya, Keluar'}</span>
+            </button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }
