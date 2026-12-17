@@ -6,6 +6,9 @@ import { extractErrorMessage } from '../services/productsApi';
 import { buildGeneralWhatsAppUrl } from '../utils/catalogAssets';
 import './login.css';
 
+const DEMO_USERNAME = 'demo_silungkang';
+const DEMO_PASSWORD = 'DemoSilungkang2026!';
+
 export default function LoginPage() {
   const {
     isAuthenticated,
@@ -23,6 +26,12 @@ export default function LoginPage() {
   const [showForgotHint, setShowForgotHint] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+
+  const handleFillDemoAccount = () => {
+    setUsername(DEMO_USERNAME);
+    setPassword(DEMO_PASSWORD);
+    setErrorMessage('');
+  };
 
   const fromPath = location.state?.from?.pathname;
   const redirectTarget = fromPath
@@ -233,6 +242,23 @@ export default function LoginPage() {
               )}
             </button>
           </form>
+
+          <div className="login-demo-card">
+            <div className="login-demo-header">
+              <span>Akun Demo (Uji Coba)</span>
+              <button
+                type="button"
+                onClick={handleFillDemoAccount}
+                disabled={submitting}
+                className="login-demo-btn"
+              >
+                Isi Akun Demo
+              </button>
+            </div>
+            <p className="login-demo-creds">
+              Username: <code>{DEMO_USERNAME}</code> · Password: <code>{DEMO_PASSWORD}</code>
+            </p>
+          </div>
         </div>
 
         <footer className="login-panel-footer">
