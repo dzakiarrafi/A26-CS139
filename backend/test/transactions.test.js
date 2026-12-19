@@ -131,3 +131,64 @@ test('validasi menolak body kosong dan kuantitas nol', () => {
   assert.ok(unpaidWithoutAmount.error);
   assert.match(unpaidWithoutAmount.error.message, /"uang_masuk" wajib diisi/);
 });
+
+test('validasi menolak tanggal kalender invalid (2026-02-30) dan menerima transaction_id opsional', () => {
+  const invalidDate = createTransactionSchema.validate(
+    { ...validSale, tanggal: '2026-02-30' },
+    { abortEarly: false },
+  );
+  const validWithId = createTransactionSchema.validate(
+    { ...validSale, transaction_id: 'TRX-QA-RETRY-001', tanggal: '2026-12-19' },
+    { abortEarly: false },
+  );
+
+  assert.ok(invalidDate.error);
+  assert.equal(invalidDate.error.details[0].path[0], 'tanggal');
+  assert.equal(validWithId.error, undefined);
+  assert.equal(validWithId.value.transaction_id, 'TRX-QA-RETRY-001');
+  assert.equal(validWithId.value.tanggal, '2026-12-19');
+});
+
+test('retry transaction_id duplikat melakukan rollback tanpa memotong stok kedua kali', async () => {
+  const queries = [];
+  const database = {
+    async connect() {
+      return {
+        async query(sql, params = []) {
+          queries.push({ sql, params });
+          if (sql.includes('FROM products')) {
+            return {
+              rows: [{
+                product_id: 'PRD-001',
+                harga_jual_standar: 1000000,
+                stok_tersedia: 3,
+                stok_minimum: 1,
+              }],
+            };
+          }
+          if (sql.includes('INSERT INTO transactions')) {
+            const err = new Error('duplicate key value violates unique constraint');
+            err.code = '23505';
+            throw err;
+          }
+          return { rows: [] };
+        },
+        release() {},
+      };
+    },
+  };
+  const response = createResponse();
+  let forwardedError = null;
+
+  await createTransactionHandler(database)(
+    { body: { ...validSale, transaction_id: 'TRX-QA-RETRY-001' } },
+    response,
+    (error) => {
+      forwardedError = error;
+    },
+  );
+
+  assert.equal(forwardedError?.code, '23505');
+  assert.equal(queries.some(({ sql }) => sql.includes('UPDATE products')), false);
+  assert.equal(queries.at(-1).sql, 'ROLLBACK');
+});

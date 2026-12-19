@@ -25,6 +25,26 @@ const PRODUCT_ID_PATTERN = /^PRD-\d{3,}$/;
 const TRANSACTION_ID_PATTERN = /^[A-Za-z0-9_-]{3,40}$/;
 const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
+function isoCalendarDate() {
+  return Joi.string()
+    .pattern(ISO_DATE_PATTERN)
+    .custom((value, helpers) => {
+      const [year, month, day] = value.split('-').map(Number);
+      const parsed = new Date(Date.UTC(year, month - 1, day));
+      if (
+        parsed.getUTCFullYear() !== year
+        || parsed.getUTCMonth() !== month - 1
+        || parsed.getUTCDate() !== day
+      ) {
+        return helpers.error('date.invalid');
+      }
+      return value;
+    })
+    .messages({
+      'date.invalid': '{{#label}} bukan tanggal kalender yang valid',
+    });
+}
+
 export const productParamSchema = Joi.object({
   product_id: Joi.string().trim().pattern(PRODUCT_ID_PATTERN).required().messages({
     'string.pattern.base': '"product_id" harus berformat seperti PRD-001',
@@ -114,7 +134,8 @@ export const stockMovementQuerySchema = Joi.object({
 });
 
 export const createTransactionSchema = Joi.object({
-  tanggal: Joi.string().pattern(ISO_DATE_PATTERN).optional(),
+  transaction_id: Joi.string().trim().pattern(TRANSACTION_ID_PATTERN).optional(),
+  tanggal: isoCalendarDate().optional(),
   product_id: Joi.string().trim().pattern(PRODUCT_ID_PATTERN).required().messages({
     'string.pattern.base': '"product_id" harus berformat seperti PRD-001',
   }),
@@ -126,7 +147,7 @@ export const createTransactionSchema = Joi.object({
   status_pembayaran: Joi.string().valid('Lunas', 'DP', 'Belum Bayar').default('Lunas'),
   customer_name: Joi.string().trim().max(100).allow('', null).optional(),
   customer_whatsapp: Joi.string().trim().max(20).allow('', null).optional(),
-  due_date: Joi.string().pattern(ISO_DATE_PATTERN).allow(null).optional(),
+  due_date: isoCalendarDate().allow(null).optional(),
   notes: Joi.string().trim().max(500).allow('', null).optional(),
 }).custom((value, helpers) => {
   if (['DP', 'Belum Bayar'].includes(value.status_pembayaran) && !value.due_date) {

@@ -66,7 +66,7 @@ export function createTransactionHandler(database = pool) {
       const paymentStatus = sale.status_pembayaran;
       const amountPaid = sale.uang_masuk
         ?? (paymentStatus === 'Lunas' ? quantity * unitPrice : 0);
-      const transactionId = makeTransactionId();
+      const transactionId = sale.transaction_id || makeTransactionId();
       const { rows: transactions } = await client.query(
         `INSERT INTO transactions (
           transaction_id, tanggal, product_id, qty_terjual, harga_satuan,
@@ -74,7 +74,21 @@ export function createTransactionHandler(database = pool) {
           customer_name, customer_whatsapp, due_date, notes
         ) VALUES (
           $1, COALESCE($2, CURRENT_DATE), $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13
-        ) RETURNING *`,
+        ) RETURNING
+          transaction_id,
+          TO_CHAR(tanggal, 'YYYY-MM-DD') AS tanggal,
+          product_id,
+          qty_terjual,
+          harga_satuan,
+          uang_masuk,
+          uang_keluar,
+          metode_bayar,
+          status_pembayaran,
+          customer_name,
+          customer_whatsapp,
+          TO_CHAR(due_date, 'YYYY-MM-DD') AS due_date,
+          notes,
+          created_at`,
         [
           transactionId,
           sale.tanggal ?? null,
